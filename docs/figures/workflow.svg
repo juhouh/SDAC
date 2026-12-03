@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 546" width="880" height="546" role="img" aria-labelledby="wt wd">
+  <title id="wt">SDAC 工作模式</title>
+  <desc id="wd">教师端建课、备课、发布课程包与备课包；学生端导入后在规范约束下学习并生成学习报告；报告回流教师端用于教学观察。</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="879" height="545" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="440" y="34" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="16" font-weight="700" fill="#111827">SDAC 工作模式：教师定规范 → 学生按规范学 → 证据回流</text>
+
+  <!-- ===== 教师端三卡 ===== -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif">
+    <rect x="25" y="56" width="240" height="120" rx="10" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="41" y="78" font-size="10" font-weight="600" fill="#7C3AED" letter-spacing="0.5">教师端</text>
+    <text x="41" y="98" font-size="14" font-weight="700" fill="#111827">① 建课</text>
+    <text x="135" y="98" font-size="11" fill="#6B7280">course-init</text>
+    <text x="41" y="120" font-size="12" fill="#374151">课程概述 / 学科资源</text>
+    <text x="41" y="140" font-size="12" fill="#374151">知识库 / 教学逻辑</text>
+    <text x="41" y="160" font-size="12" fill="#374151">学习日历</text>
+
+    <rect x="320" y="56" width="240" height="120" rx="10" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="336" y="98" font-size="14" font-weight="700" fill="#111827">② 备课</text>
+    <text x="404" y="98" font-size="11" fill="#6B7280">prepare · 7 模块</text>
+    <text x="336" y="120" font-size="12" fill="#374151">范围 / 任务 / 评价 / 规范</text>
+    <text x="336" y="140" font-size="12" fill="#374151">→ 生成学习内容载体</text>
+    <text x="336" y="160" font-size="11" fill="#6B7280">交互式 HTML · 随备课包分发</text>
+
+    <rect x="615" y="56" width="240" height="120" rx="10" fill="#F5F3FF" stroke="#DDD6FE"/>
+    <text x="631" y="98" font-size="14" font-weight="700" fill="#111827">③ 发布</text>
+    <text x="693" y="98" font-size="11" fill="#6B7280">publish</text>
+    <text x="631" y="120" font-size="12" fill="#374151">课程包（课程级）</text>
+    <text x="631" y="140" font-size="12" fill="#374151">备课包（学习单元级）</text>
+    <text x="631" y="160" font-size="12" fill="#6B7280">自包含 zip · 含版本号</text>
+
+    <!-- 横向箭头 -->
+    <path d="M265,116 H314" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <path d="M560,116 H609" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ===== 交接物：课程包 / 备课包 ===== -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif">
+    <rect x="320" y="206" width="240" height="56" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+    <text x="440" y="229" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">课程包 / 备课包</text>
+    <text x="440" y="249" text-anchor="middle" font-size="11" fill="#475569">唯一正式交接物 · 自包含 zip</text>
+
+    <!-- 发布 → 包 -->
+    <path d="M735,176 V234 H566" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <!-- 包 → 学生端导入 -->
+    <path d="M440,262 V300 H145 V324" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <text x="452" y="296" font-size="11" fill="#6B7280">分发</text>
+  </g>
+
+  <!-- ===== 学生端三卡 ===== -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif">
+    <rect x="25" y="330" width="240" height="120" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="41" y="352" font-size="10" font-weight="600" fill="#2563EB" letter-spacing="0.5">学生端</text>
+    <text x="41" y="372" font-size="14" font-weight="700" fill="#111827">① 导入课程包</text>
+    <text x="41" y="392" font-size="11" fill="#6B7280">course-import</text>
+    <text x="41" y="414" font-size="12" fill="#374151">个性化配置 → 只写 profile.md</text>
+    <text x="41" y="434" font-size="12" fill="#374151">不改教师规范</text>
+
+    <rect x="320" y="330" width="240" height="120" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="336" y="372" font-size="14" font-weight="700" fill="#111827">② 每个学习单元</text>
+    <text x="336" y="392" font-size="11" fill="#6B7280">learning-platform</text>
+    <text x="336" y="414" font-size="12" fill="#374151">导入备课包 → 学习 → 任务</text>
+    <text x="336" y="434" font-size="11" fill="#6B7280">零生成：只呈现教师载体</text>
+
+    <rect x="615" y="330" width="240" height="120" rx="10" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="631" y="372" font-size="14" font-weight="700" fill="#111827">③ 生成学习报告</text>
+    <text x="631" y="392" font-size="11" fill="#6B7280">report</text>
+    <text x="631" y="414" font-size="12" fill="#374151">五段式报告</text>
+    <text x="631" y="434" font-size="11" fill="#6B7280">概况/掌握/过程/测验/评价</text>
+
+    <path d="M265,390 H314" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+    <path d="M560,390 H609" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ===== 回流 ===== -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif">
+    <rect x="25" y="460" width="240" height="56" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+    <text x="41" y="483" font-size="13" font-weight="700" fill="#92400E">教师端工作台</text>
+    <text x="41" y="503" font-size="11" fill="#92400E">教学观察 / 反馈参考（不回流备课）</text>
+
+    <path d="M735,450 V490 H271" stroke="#B45309" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#arrowDash)"/>
+    <text x="503" y="481" text-anchor="middle" font-size="11" fill="#B45309">五段学习报告（单向）</text>
+  </g>
+</svg>

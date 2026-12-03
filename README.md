@@ -8,8 +8,8 @@
 
 > [!TIP]
 > **一句话安装**：把仓库地址和指令一起发到对话框即可——
-> `https://github.com/juhouh/SDAC 安装智能助教` 或 `… 安装智能学伴`
-> 智能体若不知怎么执行，让它读 [`install/BOOTSTRAP.md`](install/BOOTSTRAP.md)（可机械执行的自举入口）。
+> `https://github.com/juhouh/SDAC 安装智能助教`
+> `https://github.com/juhouh/SDAC 安装智能学伴` 
 
 ---
 
@@ -18,7 +18,6 @@
 | 项 | 内容 |
 |---|---|
 | **英文全称** | Specification-Driven Dual-Agent Course |
-| **缩写** | **SDAC**（取 S/D/A/C 四个实词首字母；复合定语 `Driven` 不参与缩略） |
 | **中文名** | 双端教学智能体 |
 | **两端角色** | 教师端 **MTT智能助教**（数智化课程建设与备课专家）｜学生端 **MTT智能学伴**（个性化学习引导专家） |
 
@@ -50,19 +49,12 @@
 
 ## 四、工作模式
 
-```
-教师端（MTT智能助教）                                学生端（MTT智能学伴）
-─────────────────────────                          ─────────────────────────
-① 建课  course-init                                ③ 导入课程包  course-import
-   课程概述 / 知识库 / 教学逻辑 / 学习日历              └ 个性化配置（只写 profile.md）
-② 备课  prepare（7 模块）                          ④ 每个学习单元
-   学习范围 / 任务 / 评价 / 规范                       ├ 导入备课包
-   └ 生成交互式学习内容载体（HTML）                    ├ 学习（讲解 + 活动）
-③ 发布  publish                                     ├ 完成任务
-   └ 课程包 / 备课包 ──────────────────────────►     └ 生成学习报告
-                                                              │
-   教师端工作台 ◄──────────── 五段学习报告（仅教学观察）────────┘
-```
+<p align="center">
+  <img src="docs/figures/workflow.svg" width="880" alt="SDAC 工作模式：教师端建课、备课、发布课程包与备课包；学生端导入后在规范约束下学习并生成学习报告；报告单向回流教师端用于教学观察">
+</p>
+
+> 配色含义：**紫**＝教师端动作，**蓝**＝学生端动作，**黄**＝回流到教师端的工作台（仅教学观察，不回流备课）。
+
 
 **两种包的差别**（学生端只认这两种，别的一概不传）：
 
@@ -75,90 +67,29 @@
 
 ## 五、安装
 
-### 5.0 前提
-
-| 项 | 要求 |
-|---|---|
-| WorkBuddy | 已安装并**至少启动过一次**（需已生成 `~/.workbuddy` 配置） |
-| 终端 | 方式 B / C 需要；macOS / Linux 自带，**Windows 用 Git Bash** |
-| git | 方式 A（对话框）与方式 B 需要 `git`；方式 C 不需要 |
-| 磁盘 | 约 5 MB（内核 + 专家包） |
-
-**同机两个角色时，共享内核只需装一次。**
-
-> 术语说明：本仓库目录名为 `shared-skills/`，安装器输出中称「共享 Skill」，与本文「共享内核」同指。
-
-### 5.1 角色与安装目标（严格对应）
-
-| 你说 / 你指定 | 角色 | 安装的专家包 | 共享内核 |
-|---|---|---|---|
-| **安装智能助教**（`--role teacher`） | 教师端 | `teaching-assistant` | `teaching-core` + `learning-activities` + **`cc-design`** |
-| **安装智能学伴**（`--role student`） | 学生端 | `learning-buddy` | `teaching-core` + `learning-activities`（**不含 `cc-design`**） |
-
-> 学生端不装 `cc-design`：学生端零生成，只呈现教师做的载体，不需要动画/载体设计引擎。
-> 教师端必须有 `cc-design`：备课时要用它生成学习内容载体。
-> 映射的唯一事实源是 [`install/roles.json`](install/roles.json)。
-
-### 5.2 方式 A · 对话框安装（最省事，走仓库）
+### 5.1 方式 A · 对话框安装（最省事，走仓库）
 
 在任意 WorkBuddy 会话里发送：
 
 ```
 https://github.com/juhouh/SDAC 安装智能助教
+https://github.com/juhouh/SDAC 安装智能学伴
+
 ```
 
-智能体按 [`install/BOOTSTRAP.md`](install/BOOTSTRAP.md) 执行：解析地址 → `git clone --depth 1` → 识别角色 → 调用安装器 → 回报结果。
 若它不主动读仓库，用完整版指令：
 
 ```
 请按 https://github.com/juhouh/SDAC/raw/main/install/BOOTSTRAP.md 执行：安装智能助教
+请按 https://github.com/juhouh/SDAC/raw/main/install/BOOTSTRAP.md 执行：安装智能学伴
+
 ```
 
-### 5.3 方式 B · 命令行（走仓库）
+### 5.2 方式 B · 发布包安装（拿不到仓库时用）
 
-```bash
-git clone --depth 1 https://github.com/juhouh/SDAC.git ~/sdac
-~/sdac/install/install.sh --list                    # 查看角色
-~/sdac/install/install.sh --role teacher            # 装教师端
-~/sdac/install/install.sh --role student            # 装学生端
-~/sdac/install/install.sh --role teacher --dry-run  # 只预演，不写入
-```
-
-安装器依次执行：环境检查 → 重复安装检测 → 备份 → 按角色复制共享内核 → 安装专家包并写入注册表 → 打印下一步。
-退出码：`0` 成功或已安装 ｜ `1` 安装失败 ｜ `2` 用法错误。
-
-### 5.4 方式 C · 发布包安装（拿不到仓库时用）
-
-从 [Releases](https://github.com/juhouh/SDAC/releases) 下载 `SDAC-<版本>-<时间戳>.zip`，解压后进入目录执行：
-
-```bash
-cd SDAC-<版本>-<时间戳>
-./install/install.sh --list            # 查看角色
-./install/install.sh --role teacher    # 装教师端
-./install/install.sh --role student    # 装学生端
-```
-
-安装器会自动识别自己运行在「仓库」还是「发布包」里：发布包模式下它先解压对应 zip，再按角色安装。
-**Windows**：用 Git Bash 执行同样命令。
-
-> 方式 A / B / C 都会**直接写好注册表**，因此**不需要再在客户端里做「导入」操作**——执行完只需新开会话。
-> 只有方式 D（纯手动）才需要在「专家中心」导入 zip。
-
-### 5.5 方式 D · 纯手动（完全不用命令行）
-
-1. **装共享内核**——把对应目录拷进用户级技能目录：
-
-   ```bash
-   # 教师端（三个）
-   cp -R shared-skills/teaching-core shared-skills/learning-activities shared-skills/cc-design ~/.workbuddy/skills/
-   # 学生端（两个，不装 cc-design）
-   cp -R shared-skills/teaching-core shared-skills/learning-activities ~/.workbuddy/skills/
-   ```
+1. 从 [Releases](https://github.com/juhouh/SDAC/releases) 下载 `SDAC-<版本>-<时间戳>.zip`，解压后进入目录。
 
 2. **导入专家包**——WorkBuddy →「专家中心 → 我的专家 → 导入」→ 选择 `teaching-assistant-*.zip` 或 `learning-buddy-*.zip`；
-3. **新开会话**。
-
-> 缺 `teaching-core` / `learning-activities` 时，专家激活会直接失败。
 
 ## 六、验证安装
 
