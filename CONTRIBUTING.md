@@ -66,7 +66,12 @@
 - 仓库只放**引擎**：`plugins/`、`shared-skills/`、`tools/`、`docs/`、根配置；
 - **禁止入库**：`course/`（课程与学生数据）、`share/`、`releases/`、`*.zip`、`__pycache__`、
   `.DS_Store`、`.orphaned_at`、任何凭据；
-- `.gitignore` 已拦，`tools/pre-commit.sh` 二次拦截（首次 clone 后需安装，见 README）。
+- `.gitignore` 已拦，`tools/pre-commit.sh` 二次拦截（拦学生数据 / 二进制 / 凭据）。
+  **首次 clone 后安装一次**（`.git/hooks` 不入库，需各自装）：
+
+  ```bash
+  cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+  ```
 
 ## 五、脚本硬约束（改 `tools/*.sh` 时）
 
