@@ -80,8 +80,10 @@ cd releases/SDAC-<双端版本>-<时间戳> && shasum -a 256 -c SHA256SUMS.txt
 | 用客户端「市场更新」覆盖本地包 | 与仓库分叉 | 只用 `deploy.sh` |
 | 在 `~/.workbuddy/**` 直接改 | 部署产物被改，`verify.py` 报错 | 改仓库后部署 |
 
-## 七、Notify（可选）
+## 七、升级指引
 
-发完可在 README 顶部或 Release 说明里给出一句话升级指引：
+已在 `README.md` 顶部做成横幅（GitHub 的 `[!IMPORTANT]` 块），发版后**无需另行通知**——用户拉取仓库即见：
 
-> 已安装旧版的用户：`git pull && ./tools/deploy.sh`（专家包会自动切到新版本；共享内核无版本机制，直接覆盖）。
+> 已装过旧版？`cd ~/sdac && git pull && ./tools/deploy.sh`；升级后必须新开会话。
+
+如某批存在破坏性变更（如需手动迁移数据），则在横幅中**追加一行**，注明迁移动作与回退方式。
