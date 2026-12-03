@@ -7,6 +7,7 @@
 #   ./tools/release.sh --dry-run       # 只预检 + 打印将执行的动作
 #   ./tools/release.sh --no-tag        # 不打 git tag
 #   ./tools/release.sh --no-package    # 只部署，不打包（内部调试用）
+#   ./tools/release.sh --allow-unchanged  # 内容与已发布版一致时仍打包并打 tag（补建 Release 用）
 #
 # 前置：改好 plugins/<包>/.codebuddy-plugin/plugin.json 的 version，
 #       并更新 tools/dist-template/changelog.md。
@@ -15,12 +16,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-DRY=0; TAG=1; PKG=1
+DRY=0; TAG=1; PKG=1; ALLOW_UNCHANGED=0
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --no-tag) TAG=0 ;;
     --no-package) PKG=0 ;;
+    --allow-unchanged) ALLOW_UNCHANGED=1 ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "❌ 未知参数：$a"; exit 2 ;;
   esac
@@ -70,8 +72,13 @@ done
 [ -n "$CONFLICT" ] && { printf "❌ 版本冲突（未做任何写入）：%b\n" "$CONFLICT" >&2; exit 1; }
 
 if [ "$SKIPPED" -ge "${#PKGS[@]}" ]; then
-  [ "$DRY" = 1 ] && echo "  ℹ️  本批所有包均无改动（预检模式继续展示）" \
-                 || die "所有包内容与已发布版本一致，无需发版——若只改了文档/脚本，请确认是否漏了版本递增"
+  if [ "$DRY" = 1 ]; then
+    echo "  ℹ️  本批所有包均无改动（预检模式继续展示）"
+  elif [ "$ALLOW_UNCHANGED" = 1 ]; then
+    echo "  ℹ️  所有包内容与已发布版本一致；--allow-unchanged 已放行（用于补建 Release / 重出同版本包）"
+  else
+    die "所有包内容与已发布版本一致，无需发版——若只改了文档/脚本，请确认是否漏了版本递增（确需重出请加 --allow-unchanged）"
+  fi
 fi
 
 [ -s tools/dist-template/changelog.md ] || die "tools/dist-template/changelog.md 为空——请先写本批变更说明"
