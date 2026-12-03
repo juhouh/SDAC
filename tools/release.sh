@@ -8,6 +8,7 @@
 #   ./tools/release.sh --no-tag        # 不打 git tag
 #   ./tools/release.sh --no-package    # 只部署，不打包（内部调试用）
 #   ./tools/release.sh --allow-unchanged  # 内容与已发布版一致时仍打包并打 tag（补建 Release 用）
+#   ./tools/release.sh --no-release       # 只打 tag，不创建 GitHub Release
 #
 # 前置：改好 plugins/<包>/.codebuddy-plugin/plugin.json 的 version，
 #       并更新 tools/dist-template/changelog.md。
@@ -16,13 +17,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-DRY=0; TAG=1; PKG=1; ALLOW_UNCHANGED=0
+DRY=0; TAG=1; PKG=1; ALLOW_UNCHANGED=0; RELEASE=1
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
     --no-tag) TAG=0 ;;
     --no-package) PKG=0 ;;
     --allow-unchanged) ALLOW_UNCHANGED=1 ;;
+    --no-release) RELEASE=0 ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "❌ 未知参数：$a"; exit 2 ;;
   esac
@@ -112,6 +114,15 @@ if [ "$DRY" = 1 ]; then
   echo ""
   echo "--- 预检通过（预检模式，未写入）---"
   echo "将执行：deploy.sh --release → package.sh releases/ → 生成 RELEASE-NOTES-$TAG_NAME.md → git tag $TAG_NAME"
+  if [ "$RELEASE" = 1 ]; then
+    if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+      echo "       → gh release create $TAG_NAME（含 5 个附件）"
+    else
+      echo "       → gh 未安装或未登录：跳过 Release，改为打印手动步骤"
+    fi
+  else
+    echo "       → 跳过 GitHub Release（--no-release）"
+  fi
   exit 0
 fi
 
@@ -172,6 +183,38 @@ if [ "$TAG" = 1 ]; then
   echo "  ✅ ${TAG_NAME}（annotated）"
 fi
 
+# ---------- 6. GitHub Release（有 gh 就自动建，没有就降级为手动提示） ----------
+RELEASE_URL=""
+if [ "$RELEASE" = 1 ] && [ "$DRY" = 0 ]; then
+  echo "--- 6. 创建 GitHub Release ---"
+  REL_DIR="$(ls -1dt "$ROOT/releases"/SDAC-* 2>/dev/null | grep -v '\.zip$' | head -1 || true)"
+  if [ -z "$REL_DIR" ]; then
+    echo "  ⚠  未找到发布批次目录，跳过 Release 创建"
+  elif ! command -v gh >/dev/null 2>&1; then
+    echo "  ⚠  未安装 gh —— 跳过自动创建（手动步骤见文末）"
+  elif ! gh auth status >/dev/null 2>&1; then
+    echo "  ⚠  gh 未登录（先执行 gh auth login）—— 跳过自动创建"
+  else
+    REL_ZIP="${REL_DIR}.zip"
+    set -- "$REL_ZIP" \
+      "$REL_DIR"/teaching-assistant-*.zip \
+      "$REL_DIR"/learning-buddy-*.zip \
+      "$REL_DIR"/shared-skills-*.zip \
+      "$REL_DIR"/SHA256SUMS.txt
+    if RELEASE_URL="$(gh release create "$TAG_NAME" \
+          --title "SDAC ${TAG_NAME}" \
+          --notes-file "$NOTES" \
+          "$@" 2>&1)"; then
+      echo "  ✅ Release 已创建：${RELEASE_URL}"
+    else
+      echo "  ⚠  Release 创建失败（tag 已推送，产物仍在本地）："
+      echo "     ${RELEASE_URL}"
+      echo "     多为「该 tag 已有 Release」——可到网页修改，或加 --no-release 重跑"
+      RELEASE_URL=""
+    fi
+  fi
+fi
+
 echo ""
 echo "======================================"
 echo "✅ 发版完成"
@@ -179,7 +222,13 @@ echo "tag：$TAG_NAME"
 echo "产物：$ROOT/releases/"
 echo "notes：$NOTES"
 echo ""
-echo "下一步（手动）："
-echo "  git push origin main --follow-tags"
-echo "  在 GitHub 新建 Release，附件上传 releases/ 下的 4 个 zip + SHA256SUMS.txt，正文粘贴 notes"
+if [ -n "$RELEASE_URL" ]; then
+  echo "Release：${RELEASE_URL}"
+  echo "下一步：git push origin main --follow-tags"
+else
+  echo "下一步（手动）："
+  echo "  git push origin main --follow-tags"
+  echo "  在 GitHub 新建 Release：选 tag ${TAG_NAME}，正文粘贴 $NOTES，附件上传该批次的 4 个 zip + SHA256SUMS.txt"
+  command -v gh >/dev/null 2>&1 || echo "  （安装 gh 后可自动完成：brew install gh && gh auth login）"
+fi
 echo "======================================"
