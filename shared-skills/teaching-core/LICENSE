@@ -1,0 +1,40 @@
+# 许可协议 · 教学法与条文文本
+
+本目录（`shared-skills/teaching-core/`）及其下属文件是 **SDAC（Specification-Driven
+Dual-Agent Course，双端教学智能体）** 的教学法内核与条文文本，采用：
+
+## Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+## （知识共享 署名—非商业性使用—相同方式共享 4.0 国际）
+
+- 官方法律文本（以官方为准）：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans
+- 许可摘要（人类可读版）：https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans
+
+Copyright (c) 2026 Dr.H (Shaanxi Normal University)
+
+## 四条核心条款（摘要，非法律文本）
+
+| 条款 | 含义 |
+|---|---|
+| **署名 BY** | 复制、分发、展示、演绎时须保留作者署名、许可标识与来源链接；改动须注明。 |
+| **非商业性 NC** | 不得用于商业目的（含以收费课程、付费产品、商业培训等形式直接获利）。教学与学术研究用途不受限制。 |
+| **相同方式共享 SA** | 若改写、转化或以本作品为基础创作，衍生作品须以**相同许可**分发。 |
+| **无额外限制** | 不得以法律条款或技术措施限制他人行使本许可授予的权利。 |
+
+## 适用范围与边界
+
+- **覆盖**：`shared-skills/teaching-core/**` 的全部文本与条文（教学哲学、三层引擎、
+  角色权限矩阵、课程数据模型、评价体系、命名规范等）。
+- **不覆盖**：`tools/` 脚本、`plugins/` 配置与模板 —— 见仓库根 `LICENSE`（MIT）。
+- `shared-skills/learning-activities/` 与 `shared-skills/cc-design/` 默认随本许可，
+  除非其目录内另有说明。
+
+## 引用建议
+
+学术论文或公开材料引用本系统时，建议写为：
+
+> 双端教学智能体（SDAC：Specification-Driven Dual-Agent Course），Dr.H，
+> 陕西师范大学，2026。许可：CC BY-NC-SA 4.0。
+
+## 免责
+
+本作品按「现状」提供，不附带任何明示或默示担保。使用者自行承担使用风险。

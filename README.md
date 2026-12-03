@@ -2,6 +2,13 @@
 
 > 双端教学智能体系统：**教师端**（MTT智能助教）定义课程规范与学习内容并发布课程包/备课包；**学生端**（MTT智能学伴）在规范约束下学习并产出可核验证据；证据单向回流教师端。
 > 本仓库是**唯一源码目录**——修改只在此进行，部署与打包均通过 `tools/` 下的脚本完成。
+>
+> 远端仓库名 **`SDAC`**（本地目录名任意，本文示例用 `~/sdac`）。
+
+```bash
+git clone https://github.com/<你的账号>/SDAC.git ~/sdac
+cd ~/sdac && ./tools/verify.py      # 可选：检查与本地 WorkBuddy 的一致性
+```
 
 ## 一、目录结构
 
@@ -92,7 +99,10 @@ cp -R shared-skills/teaching-core shared-skills/learning-activities shared-skill
 
 ## 五、许可
 
-- 代码（脚本 / 配置）：MIT
-- 教学法与条文文本（`shared-skills/teaching-core/**`）：CC BY-NC-SA 4.0
+| 范围 | 许可 | 文件 |
+|---|---|---|
+| `tools/**`、`plugins/**` 的配置与模板、根目录构建文件 | **MIT** | [`LICENSE`](LICENSE) |
+| 教学法与条文文本 `shared-skills/teaching-core/**`（含默认随附的 `learning-activities`、`cc-design`） | **CC BY-NC-SA 4.0** | [`shared-skills/teaching-core/LICENSE`](shared-skills/teaching-core/LICENSE) |
 
-> 教学目标：仅供教学与非商业研究使用；转载或改造需署名并以相同方式共享。
+- CC BY-NC-SA 4.0 = 署名 + **非商业性使用** + 相同方式共享；教学与学术研究不受限，商业用途需另行授权。
+- 学术引用建议：`双端教学智能体（SDAC：Specification-Driven Dual-Agent Course），Dr.H，陕西师范大学，2026。许可：CC BY-NC-SA 4.0。`
