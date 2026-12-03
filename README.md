@@ -6,6 +6,12 @@
 > - **升级后必须新开会话**才会加载新配置（旧会话仍持旧条文与旧显示名）
 > - 首次安装见下文「三、使用者：按角色安装」；发版细节见 [`docs/RELEASE.md`](docs/RELEASE.md)
 
+> [!TIP]
+> **一句话安装（对话框直接装）**：把仓库地址发出来，后面跟一句指令即可——
+> `https://github.com/<你的账号>/SDAC 安装智能助教` 或 `… 安装智能学伴`
+> 智能体若不知如何执行，让它读 [`install/BOOTSTRAP.md`](install/BOOTSTRAP.md)（自举入口，可机械执行）。
+> 可直接粘贴的完整版：`请按 <仓库地址>/raw/main/install/BOOTSTRAP.md 执行：安装智能助教`
+
 > 双端教学智能体系统：**教师端**（MTT智能助教）定义课程规范与学习内容并发布课程包/备课包；**学生端**（MTT智能学伴）在规范约束下学习并产出可核验证据；证据单向回流教师端。
 > 本仓库是**唯一源码目录**——修改只在此进行，部署与打包均通过 `tools/` 下的脚本完成。
 >
@@ -80,19 +86,28 @@ cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 
 > 三种方式任选其一。共享 Skill 是两端共用的底座，**同机两个角色时只需装一次**。
 
-### 方式一 · 对话式（推荐）
+### 方式一 · 对话框直接装（推荐）
 
-把仓库地址发给你的智能体，然后直接说指令：
+**用法**：在任意 WorkBuddy 会话里，把仓库地址和指令一起发出去。
+
+```
+https://github.com/<你的账号>/SDAC 安装智能助教
+https://github.com/<你的账号>/SDAC 安装智能学伴
+```
+
+智能体据此执行：解析地址 → 取得仓库（`git clone --depth 1`）→ 识别角色 → 调用 `install.sh` → 回报结果。
+执行协议见 [`install/BOOTSTRAP.md`](install/BOOTSTRAP.md)（给智能体读的机械步骤，含 Windows 分支与禁止事项）。
 
 | 你说 | 装什么 |
 |---|---|
 | **安装智能助教** | 教师端 `teaching-assistant` + `teaching-core` + `learning-activities` + **`cc-design`** |
 | **安装智能学伴** | 学生端 `learning-buddy` + `teaching-core` + `learning-activities`（**不装 `cc-design`**） |
 
-两条指令的识别规则、执行步骤、以及「成功 / 重复安装 / 失败」三种反馈模板见 [`install/SKILL.md`](install/SKILL.md)；
+两条指令的识别规则、必须追问的情形、以及「成功 / 重复安装 / 失败」三种反馈模板见 [`install/SKILL.md`](install/SKILL.md)；
 角色与安装目标的映射唯一事实源是 [`install/roles.json`](install/roles.json)。
 
 > 学生端不装 `cc-design` 的原因：学生端零生成（只呈现教师发布的载体），不需要动画/载体设计引擎。
+> 若你的智能体没有终端权限，它会提示改用方式二。
 
 ### 方式二 · 命令行
 
