@@ -36,13 +36,16 @@ git push origin main --follow-tags
 `--dry-run` 只做预检与打印；`--no-tag` 跳过打标签；`--no-release` 只打 tag 不建 Release；
 `--release-only` 在**tag 已存在**时仅用最近一批产物补建 Release（用于补发/补救）。
 
-**前置**：自动建 Release 需要 `gh` 已安装并登录
+**前置（二选一）**：
 
-```bash
-brew install gh && gh auth login     # 一次性
-```
+| 方式 | 一次性准备 | 说明 |
+|---|---|---|
+| A · gh CLI | `brew install gh && gh auth login` | 首选，交互式授权 |
+| B · API token | 写 token 到 `~/.config/sdac/token`（`chmod 600`；fine-grained，仅该仓库 **Contents: Read and write**） | 无需装 gh；脚本 `tools/create-release.sh` 直接调 API |
+| C · 手动 | — | 选 tag → 粘贴 notes → 拖附件 |
 
-未装 `gh` 时脚本不会失败——它会打印手动步骤（选 tag → 粘贴 notes → 拖附件）。
+脚本按 **gh → token → 手动提示** 的顺序降级；任一环节失败都不会让发版失败（tag 与产物始终有效）。
+单独补建：`./tools/release.sh --release-only` 或 `./tools/create-release.sh`。
 
 ## 三、tag 与产物命名
 

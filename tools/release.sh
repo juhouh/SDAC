@@ -35,8 +35,15 @@ die() { echo "❌ $*" >&2; exit 1; }
 
 # ---------- 仅补建 Release（tag 已存在时用） ----------
 if [ "$ONLY_RELEASE" = 1 ]; then
-  command -v gh >/dev/null 2>&1 || die "未安装 gh —— 无法自动建 Release（brew install gh && gh auth login）"
-  gh auth status >/dev/null 2>&1 || die "gh 未登录 —— 先执行 gh auth login"
+  HAVE_GH=0
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then HAVE_GH=1; fi
+  HAVE_TOKEN=0
+  if [ -n "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ] || [ -f "$HOME/.config/sdac/token" ]; then HAVE_TOKEN=1; fi
+  if [ "$HAVE_GH" = 0 ] && [ "$HAVE_TOKEN" = 0 ]; then
+    die "既无 gh（或未登录）也无 token —— 任选其一：
+    A) brew install gh && gh auth login
+    B) 写 token 到 ~/.config/sdac/token（chmod 600，fine-grained，Contents: Read and write）"
+  fi
   LAST_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
   [ -n "$LAST_TAG" ] || die "仓库内没有任何 tag"
   NOTES="$ROOT/releases/RELEASE-NOTES-${LAST_TAG}.md"
@@ -48,14 +55,19 @@ if [ "$ONLY_RELEASE" = 1 ]; then
     echo "将执行：gh release create $LAST_TAG --title \"SDAC $LAST_TAG\" --notes-file $NOTES <5 个附件>"
     exit 0
   fi
-  set -- "${REL_DIR}.zip" \
-    "$REL_DIR"/teaching-assistant-*.zip "$REL_DIR"/learning-buddy-*.zip \
-    "$REL_DIR"/shared-skills-*.zip "$REL_DIR"/SHA256SUMS.txt
-  if gh release create "$LAST_TAG" --title "SDAC ${LAST_TAG}" --notes-file "$NOTES" "$@"; then
-    echo "✅ Release 已创建"
+  if [ "$HAVE_GH" = 1 ]; then
+    set -- "${REL_DIR}.zip" \
+      "$REL_DIR"/teaching-assistant-*.zip "$REL_DIR"/learning-buddy-*.zip \
+      "$REL_DIR"/shared-skills-*.zip "$REL_DIR"/SHA256SUMS.txt
+    if gh release create "$LAST_TAG" --title "SDAC ${LAST_TAG}" --notes-file "$NOTES" "$@"; then
+      echo "✅ Release 已创建"
+    else
+      echo "❌ Release 创建失败（若该 tag 已有 Release，请到网页修改）" >&2
+      exit 1
+    fi
   else
-    echo "❌ Release 创建失败（若该 tag 已有 Release，请到网页修改）" >&2
-    exit 1
+    echo "（使用 API token 路径）"
+    "$ROOT/tools/create-release.sh" || exit 1
   fi
   exit 0
 fi
@@ -212,18 +224,14 @@ if [ "$TAG" = 1 ]; then
   echo "  ✅ ${TAG_NAME}（annotated）"
 fi
 
-# ---------- 6. GitHub Release（有 gh 就自动建，没有就降级为手动提示） ----------
+# ---------- 6. GitHub Release（gh 优先，其次 API token，最后降级手动） ----------
 RELEASE_URL=""
 if [ "$RELEASE" = 1 ] && [ "$DRY" = 0 ]; then
   echo "--- 6. 创建 GitHub Release ---"
   REL_DIR="$(ls -1dt "$ROOT/releases"/SDAC-* 2>/dev/null | grep -v '\.zip$' | head -1 || true)"
   if [ -z "$REL_DIR" ]; then
     echo "  ⚠  未找到发布批次目录，跳过 Release 创建"
-  elif ! command -v gh >/dev/null 2>&1; then
-    echo "  ⚠  未安装 gh —— 跳过自动创建（手动步骤见文末）"
-  elif ! gh auth status >/dev/null 2>&1; then
-    echo "  ⚠  gh 未登录（先执行 gh auth login）—— 跳过自动创建"
-  else
+  elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     REL_ZIP="${REL_DIR}.zip"
     set -- "$REL_ZIP" \
       "$REL_DIR"/teaching-assistant-*.zip \
@@ -241,6 +249,16 @@ if [ "$RELEASE" = 1 ] && [ "$DRY" = 0 ]; then
       echo "     多为「该 tag 已有 Release」——可到网页修改，或加 --no-release 重跑"
       RELEASE_URL=""
     fi
+  elif [ -n "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ] || [ -f "$HOME/.config/sdac/token" ]; then
+    if OUT="$("$ROOT/tools/create-release.sh" 2>&1)"; then
+      printf '%s\n' "$OUT" | sed 's/^/  /'
+      RELEASE_URL="$(printf '%s' "$OUT" | grep -o 'https://github.com/[^ ]*/releases/tag/[^ ]*' | tail -1)"
+    else
+      printf '%s\n' "$OUT" | tail -6 | sed 's/^/  /'
+      echo "  ⚠  API 创建失败（tag 与产物仍有效）"
+    fi
+  else
+    echo "  ⚠  既无 gh 也无 token —— 跳过自动创建（手动步骤见文末）"
   fi
 fi
 
