@@ -144,31 +144,22 @@ cd SDAC-<版本>-<时间戳>
 
 ```
 sdac/
-├── plugins/
-│   ├── teaching-assistant/        教师端专家包（course-init / prepare / content-build / content-carrier / publish）
-│   └── learning-buddy/            学生端专家包（course-import / learning-chain / learning-platform / report）
-├── shared-skills/                 共享内核（两端必装）
-│   ├── teaching-core/             课程结构 / 引擎索引 / 权限 / 评价口径
-│   ├── learning-activities/       explain / socratic / feynman / scaffold / evaluate
-│   └── cc-design/                 学习内容载体设计引擎（仅教师端）
-├── install/                       安装器（含对话式自举入口 BOOTSTRAP.md）
-├── tools/
-│   ├── deploy.sh                  维护者部署（源码 + 生效缓存 + 注册表 + 内核）
-│   ├── verify.py                  一致性自检（源 ↔ 部署 ↔ 注册表）
-│   ├── package.sh                 三件套打包（含独立分发包）
-│   ├── release.sh                 一键发版（预检 → 部署 → 打包 → notes → tag → Release）
-│   ├── create-release.sh          无 gh 时用 API 建 Release
-│   ├── dist-template/             发布文案模板（changelog / README / 安装说明）
-│   └── pre-commit.sh              提交守卫（拦学生数据 / 二进制 / 凭据）
-├── docs/
-│   ├── CHANGELOG.md               变更记录
-│   └── RELEASE.md                 发版流程与 Release 附件清单
-├── CONTRIBUTING.md                维护须知（改什么必须同改哪里）
-├── LICENSE                        MIT（代码）
+├── plugins/                  两个专家包（导入后即以「专家」形式出现）
+│   ├── teaching-assistant/   教师端：建课 / 备课 / 发布
+│   └── learning-buddy/       学生端：导入 / 学习 / 报告
+├── shared-skills/            共享内核（两端必装）
+│   ├── teaching-core/        课程结构 / 引擎索引 / 权限 / 评价口径
+│   ├── learning-activities/  讲解与学习活动引擎
+│   └── cc-design/            学习内容载体设计引擎（仅教师端）
+├── install/                  安装器（install.sh / roles.json / BOOTSTRAP.md）
+├── docs/                     变更记录（CHANGELOG）与发版说明（维护者向）
+├── README.md                 本文件
+├── LICENSE                   MIT（代码）；教学法文本见 CC BY-NC-SA 4.0
 └── .gitignore
 ```
 
-> 维护与发版另见 [`CONTRIBUTING.md`](CONTRIBUTING.md)（改什么必须同改哪里）与 [`docs/RELEASE.md`](docs/RELEASE.md)（发版流程与 Release 附件清单）；`tools/` 各脚本的用法写在其文件首部注释。
+> 使用者只需关注四类：**专家包**（导入）、**共享内核**（拷入技能目录）、**安装器**（一条命令装齐）、**变更记录**（看本版改了什么）。
+> 仓库维护相关（部署、打包、发版、改法约定）不在本文件范围，见根目录 `CONTRIBUTING.md` 与 `docs/RELEASE.md`。
 
 ## 九、许可
 
