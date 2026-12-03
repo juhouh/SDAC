@@ -8,12 +8,14 @@
 
 > [!TIP]
 > **一句话安装**：把仓库地址和指令一起发到对话框即可——
-> `https://github.com/juhouh/SDAC 安装智能助教`
-> `https://github.com/juhouh/SDAC 安装智能学伴` 
+> https://github.com/juhouh/SDAC 安装智能助教
+> https://github.com/juhouh/SDAC 安装智能学伴 
 
 ---
 
 ## 一、SDAC 是什么
+
+SDAC 是陕西师范大学现代教学技术教育部重点实验室 何聚厚 教授基于“教学智能体即课程”的数智赋能教学理念，开发的双端教学智能体系统。
 
 | 项 | 内容 |
 |---|---|
