@@ -185,4 +185,4 @@ cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 | 教学法与条文文本 `shared-skills/teaching-core/**`（含默认随附的 `learning-activities`、`cc-design`） | **CC BY-NC-SA 4.0** | [`shared-skills/teaching-core/LICENSE`](shared-skills/teaching-core/LICENSE) |
 
 - CC BY-NC-SA 4.0 = 署名 + **非商业性使用** + 相同方式共享；教学与学术研究不受限，商业用途需另行授权。
-- 学术引用建议：`双端教学智能体（SDAC：Specification-Driven Dual-Agent Course），Dr.H，陕西师范大学，2026。许可：CC BY-NC-SA 4.0。`
+- 学术引用建议：`双端教学智能体（SDAC：Specification-Driven Dual-Agent Course），何聚厚，陕西师范大学现代教学技术教育部重点实验室，2026。许可：CC BY-NC-SA 4.0。`
