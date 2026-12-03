@@ -8,9 +8,9 @@
 
 > [!TIP]
 > **一句话安装（对话框直接装）**：把仓库地址发出来，后面跟一句指令即可——
-> `https://github.com/<你的账号>/SDAC 安装智能助教` 或 `… 安装智能学伴`
+> `https://github.com/juhouh/SDAC 安装智能助教` 或 `… 安装智能学伴`
 > 智能体若不知如何执行，让它读 [`install/BOOTSTRAP.md`](install/BOOTSTRAP.md)（自举入口，可机械执行）。
-> 可直接粘贴的完整版：`请按 <仓库地址>/raw/main/install/BOOTSTRAP.md 执行：安装智能助教`
+> 可直接粘贴的完整版：`请按 https://github.com/juhouh/SDAC/raw/main/install/BOOTSTRAP.md 执行：安装智能助教`
 
 > 双端教学智能体系统：**教师端**（MTT智能助教）定义课程规范与学习内容并发布课程包/备课包；**学生端**（MTT智能学伴）在规范约束下学习并产出可核验证据；证据单向回流教师端。
 > 本仓库是**唯一源码目录**——修改只在此进行，部署与打包均通过 `tools/` 下的脚本完成。
@@ -18,7 +18,7 @@
 > 远端仓库名 **`SDAC`**（本地目录名任意，本文示例用 `~/sdac`）。
 
 ```bash
-git clone https://github.com/<你的账号>/SDAC.git ~/sdac
+git clone https://github.com/juhouh/SDAC.git ~/sdac
 cd ~/sdac && ./tools/verify.py      # 可选：检查与本地 WorkBuddy 的一致性
 ```
 
@@ -92,8 +92,8 @@ cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 **用法**：在任意 WorkBuddy 会话里，把仓库地址和指令一起发出去。
 
 ```
-https://github.com/<你的账号>/SDAC 安装智能助教
-https://github.com/<你的账号>/SDAC 安装智能学伴
+https://github.com/juhouh/SDAC 安装智能助教
+https://github.com/juhouh/SDAC 安装智能学伴
 ```
 
 智能体据此执行：解析地址 → 取得仓库（`git clone --depth 1`）→ 识别角色 → 调用 `install.sh` → 回报结果。
@@ -113,7 +113,7 @@ https://github.com/<你的账号>/SDAC 安装智能学伴
 ### 方式二 · 命令行
 
 ```bash
-git clone --depth 1 https://github.com/<你的账号>/SDAC.git ~/sdac
+git clone --depth 1 https://github.com/juhouh/SDAC.git ~/sdac
 ~/sdac/install/install.sh --list                    # 查看角色与对应指令
 ~/sdac/install/install.sh --role teacher            # 安装智能助教
 ~/sdac/install/install.sh --role student            # 安装智能学伴

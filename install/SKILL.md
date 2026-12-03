@@ -37,7 +37,9 @@ description: 按角色安装 SDAC（Specification-Driven Dual-Agent Course）专
 ## 三、执行流程
 
 前提：用户需提供仓库位置（GitHub URL 或本地路径）。未提供时按以下顺序处理：
-`~/sdac` 已存在 → 直接用；否则询问：「请给我 SDAC 的仓库路径或 GitHub 地址」。
+1. `~/sdac` 已存在 → 直接用；
+2. 否则使用**默认地址** `https://github.com/juhouh/SDAC`（用户只说「安装智能助教」即可）；
+3. 默认地址不可达（clone 失败 / 404）→ 不要猜，请用户提供新地址。
 
 ```bash
 # 仓库不存在且用户给的是 URL
