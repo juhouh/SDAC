@@ -122,7 +122,7 @@ cd SDAC-<版本>-<时间戳>
 |---|---|---|
 | 1 | **新开一个会话** | 专家中心「我的专家」出现「MTT智能助教」或「MTT智能学伴」 |
 | 2 | 看内核目录：`ls ~/.workbuddy/skills/` | 教师端有 3 个（`teaching-core` / `learning-activities` / `cc-design`），学生端 2 个 |
-| 3 | 本机有仓库的可跑：`~/sdac/tools/verify.py` | 全部 `✅`；出现 `❌` 说明源码与部署不一致 |
+| 3 | （可选）本机留有仓库目录时：`~/sdac/tools/verify.py` | 全部 `✅`；出现 `❌` 说明源码与部署不一致 |
 
 ## 七、常见问题
 
@@ -133,7 +133,7 @@ cd SDAC-<版本>-<时间戳>
 | 教师端备课生成学习内容失败 | 缺 `cc-design` | 用 `--role teacher` 重装 |
 | 我的指令装成了另一端 | 指令与包必须对应 | 对照「5.2 · 角色与安装目标」；装错的用 `--force` 重装正确角色 |
 | 已经装过，还能再装吗 | 安装器会检测同版本同内容 | 会提示「无需重复安装」；确需覆盖加 `--force` |
-| 怎么升级 | 共享内核无版本机制，专家包走版本目录 | `git pull` 后执行 `./tools/deploy.sh`（或重跑安装器）；维护者细节见 [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| 怎么升级 | 共享内核无版本机制，专家包走版本目录 | `git pull` 后**重跑安装器**（`./install/install.sh --role …`）；在仓库目录内的也可用 `./tools/deploy.sh`（维护者命令，见 `CONTRIBUTING.md`） |
 | 学生机要不要装教师端 | 不需要 | 学生端只装 `learning-buddy` + 2 个内核 |
 | 老师们能共用一台机器吗 | 不建议 | 专家包与注册表是**用户级**配置，同机多用户会互相覆盖 |
 | Windows 上怎么办 | 安装器是 bash 脚本 | 用 Git Bash 执行；也可手动拷内核 + 在「专家中心」导入 zip（见 5.2） |
