@@ -111,15 +111,24 @@ for pkg in pkg_dirs:
         elif others:
             rows.append(("✅", f"旧版本 {pkg}", f"{len(others)} 个旧目录均已标记 orphaned"))
 
-# 6 仓库卫生
+# 6 仓库卫生（已被 .gitignore 忽略的路径不告警——它们本来就不会入库）
+import subprocess
+
+def is_ignored(rel):
+    try:
+        return subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", rel],
+                              capture_output=True).returncode == 0
+    except Exception:  # noqa: BLE001
+        return False
+
 bad = []
 for r, ds, fs in os.walk(ROOT):
     ds[:] = [d for d in ds if d not in IGNORE_DIRS]      # __pycache__ 已被 .gitignore 排除，不重复告警
     if "/.git" in r.replace(os.sep, "/"):
         continue
     rel = norm(os.path.relpath(r, ROOT))
-    if rel.startswith(("course/", "share/", "releases/")) or rel.split("/")[0] in ("course", "share", "releases"):
-        bad.append(rel + "/（应被 .gitignore 排除）")
+    if rel.split("/")[0] in ("course", "share", "releases") and not is_ignored(rel):
+        bad.append(rel + "/（未被 .gitignore 排除，会误入库）")
     for f in fs:
         if f.endswith(".zip"):
             bad.append(norm(os.path.join(rel, f)) + "（二进制不应入库）")
