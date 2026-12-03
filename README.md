@@ -47,6 +47,12 @@ sdac/
 > 1. **不要在 `~/.workbuddy/**` 里直接改代码**——那是部署产物，改了会与仓库分叉，`verify.py` 会报不一致。
 > 2. **不要用客户端「市场更新」去更新本地专家包**——客户端存在 `marketplaceUpdater`，可能覆盖部署产物。
 
+**首次 clone 后**（`.git/hooks` 不入库，需各自安装）：
+
+```bash
+cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+```
+
 **生效条件**：新开一个会话。已开会话持有旧配置，不会热加载。
 
 ## 三、使用者：按角色安装

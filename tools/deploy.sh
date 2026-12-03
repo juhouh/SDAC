@@ -58,6 +58,32 @@ if [ "$SKILLS_ONLY" = 0 ]; then
   [ ${#PKGS[@]} -gt 0 ] || die "仓库缺少 plugins/*/.codebuddy-plugin/plugin.json"
 fi
 
+# ---------- 0.5 预检（按包独立判定：无改动→跳过；已发布且内容有变→拒绝）----------
+EX='--exclude=.DS_Store --exclude=__pycache__ --exclude=*.pyc --exclude=.orphaned_at'
+SKIP=""
+CONFLICT=""
+if [ "$SKILLS_ONLY" = 0 ]; then
+  for p in ${PKGS[@]+"${PKGS[@]}"}; do
+    v="$(python3 -c "import json;print(json.load(open('$ROOT/plugins/$p/.codebuddy-plugin/plugin.json',encoding='utf-8'))['version'])")"
+    c="$WB/plugins/cache/$MARKETPLACE/$p/$v"
+    [ -d "$c" ] || continue
+    # 已存在该版本目录：比对内容，无差异则本批该包无改动
+    # 用 diff 判差异（rsync -q 在 macOS 2.6.9 上会连 itemize 一起抑制，不可用于计数）
+    # diff 有差异时返回 1，pipefail 会把它传染给整条管道 → 必须 || true 兜住
+    n="$({ diff -r -x '.DS_Store' -x '__pycache__' -x '*.pyc' -x '.orphaned_at' "$ROOT/plugins/$p" "$c" 2>/dev/null || true; } | wc -l | tr -d ' ')"
+    if [ "$n" = "0" ]; then
+      SKIP="$SKIP $p"
+    elif [ "$MODE" = "release" ]; then
+      CONFLICT="$CONFLICT\n  - $p v${v}（已发布且内容有变化，须递增 version）"
+    fi
+  done
+fi
+if [ -n "$CONFLICT" ]; then
+  printf "❌ 以下包已发布且内容有变化（本次未做任何写入）：%b\n" "$CONFLICT" >&2
+  exit 1
+fi
+[ -n "$SKIP" ] && echo "ℹ️  本批无改动、将跳过：${SKIP# }（版本目录已存在且内容一致）"
+
 echo "======================================"
 echo "SDAC 部署 ｜ 模式=$MODE ｜ 市场=$MARKETPLACE"
 echo "源：$ROOT"
@@ -106,14 +132,12 @@ for p in ${PKGS[@]+"${PKGS[@]}"}; do
   MP="$WB/plugins/marketplaces/$MARKETPLACE/plugins/$p"
   CACHE="$WB/plugins/cache/$MARKETPLACE/$p/$VER"
 
-  echo "--- 3. 部署 $p v$VER ---"
+  case " $SKIP " in
+    *" $p "*) echo "--- 3. 跳过 $p v${VER}（内容与已发布版本一致）---"; continue ;;
+  esac
+  echo "--- 3. 部署 $p v${VER} ---"
 
   # 3a 生效缓存：release 模式禁止覆盖已存在版本
-  if [ "$MODE" = "release" ] && [ -d "$CACHE" ]; then
-    die "$p 目标版本目录已存在：$CACHE
-   发布必须递增 .codebuddy-plugin/plugin.json 的 version；本次未递增，已中止（未做任何写入）。"
-  fi
-
   run "mkdir -p '$MP'"
   run "rsync -a --delete --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' '$SRC/' '$MP/'"
   echo "  ✅ 源码 → $MP"
@@ -160,7 +184,7 @@ fi
 
 echo ""
 echo "======================================"
-echo "✅ 部署完成（$MODE）"
+echo "✅ 部署完成（${MODE}）"
 echo "备份：$BACKUP"
 echo "⚠  需新开会话才会加载新条文/新描述；已开会话仍用旧配置"
 echo "======================================"
