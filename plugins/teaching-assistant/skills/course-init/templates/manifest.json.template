@@ -1,0 +1,17 @@
+{
+  "course_id": "{{course_id}}",
+  "course_name": "{{course_name}}",
+  "schema_version": "1.0",
+  "version": "0.1.0",
+  "created_at": "{{created_at}}",
+  "updated_at": "{{created_at}}",
+  "role": "teacher",
+  "owner": "{{owner}}",
+  "profile": "profile.md",
+  "knowledge_base": "kb/knowledge-base.md",
+  "concept_map": "kb/concept-map.md",
+  "specs": [],
+  "spec_versions": {},
+  "tasks": "tasks/learning-tasks.md",
+  "state": "STATE.md"
+}

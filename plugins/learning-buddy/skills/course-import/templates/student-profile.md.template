@@ -1,0 +1,7 @@
+# 学生身份
+
+> 用户级学生身份，一次建立，跨课程空间复用。存于 `~/.workbuddy/student-profile.md`。学习偏好属各课程空间（`course/<course_id>/students/<学号>/profile.md`），不在此文件。
+
+- **姓名**：{{student_name}}
+- **学号**：{{student_id}}
+- **专业**：{{major}}

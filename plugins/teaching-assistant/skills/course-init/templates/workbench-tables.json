@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0",
+  "template_version": "v1.3.1",
+  "note": "工作台模板的 6 张表结构。实例化时 {{COURSE_NAME}} 由 build_workbench.py 替换为去空格的课程名；表标题加课程名前缀便于在资料库中辨识归属。",
+  "tables": [
+    {
+      "key": "course",
+      "title": "{{COURSE_NAME}}-课程信息",
+      "properties": [
+        {
+          "name": "课程名称",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "课程包链接",
+          "config": {
+            "url": {
+              "text": "",
+              "link": ""
+            }
+          }
+        },
+        {
+          "name": "课程包版本",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "更新时间",
+          "config": {
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "unit",
+      "title": "{{COURSE_NAME}}-学习单元",
+      "properties": [
+        {
+          "name": "单元号",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "单元名称",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "周次",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "备课包链接",
+          "config": {
+            "url": {
+              "text": "",
+              "link": ""
+            }
+          }
+        },
+        {
+          "name": "备课包版本",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "排序",
+          "config": {
+            "number": {
+              "decimalPlaces": 0,
+              "useSeparate": false
+            }
+          }
+        },
+        {
+          "name": "发布时间",
+          "config": {
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "report",
+      "title": "{{COURSE_NAME}}-学习报告",
+      "properties": [
+        {
+          "name": "学号",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "姓名",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "单元号",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "报告链接",
+          "config": {
+            "url": {
+              "text": "",
+              "link": ""
+            }
+          }
+        },
+        {
+          "name": "提交时间",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "查看状态",
+          "config": {
+            "select": {
+              "options": [
+                {
+                  "text": "未查看"
+                },
+                {
+                  "text": "已查看"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "教师评语",
+          "config": {
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "user",
+      "title": "{{COURSE_NAME}}-用户",
+      "properties": [
+        {
+          "name": "用户名",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "姓名",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "学号",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "密码",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "角色",
+          "config": {
+            "select": {
+              "options": [
+                {
+                  "text": "教师"
+                },
+                {
+                  "text": "助教"
+                },
+                {
+                  "text": "学生"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "站务员",
+          "config": {
+            "checkbox": false
+          }
+        },
+        {
+          "name": "注册时间",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "需改密码",
+          "config": {
+            "checkbox": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "apply",
+      "title": "{{COURSE_NAME}}-注册申请",
+      "properties": [
+        {
+          "name": "用户名",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "姓名",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "学号",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "班级",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "密码",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "状态",
+          "config": {
+            "select": {
+              "options": [
+                {
+                  "text": "待审核"
+                },
+                {
+                  "text": "已通过"
+                },
+                {
+                  "text": "已拒绝"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "申请时间",
+          "config": {
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "key": "notice",
+      "title": "{{COURSE_NAME}}-教学公告",
+      "properties": [
+        {
+          "name": "标题",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "正文",
+          "config": {
+            "text": ""
+          }
+        },
+        {
+          "name": "置顶",
+          "config": {
+            "checkbox": false
+          }
+        },
+        {
+          "name": "发布时间",
+          "config": {
+            "text": ""
+          }
+        }
+      ]
+    }
+  ]
+}

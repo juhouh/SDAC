@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>梯度下降：定义、推导与学习率的影响</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; line-height: 1.7; color: #2C2C2A; }
+  h1 { font-size: 26px; font-weight: 500; }
+  h2 { font-size: 19px; font-weight: 500; margin-top: 32px; }
+  dfn { font-style: normal; font-weight: 500; border-bottom: 1px solid #888780; }
+  .prop { background: #F1EFE8; padding: 12px 14px; border-radius: 8px; }
+  figure { margin: 24px 0; }
+  figcaption { font-size: 13px; color: #5F5E5A; margin-top: 8px; }
+  .anim [data-step] { display: none; }
+  .anim [data-step].on { display: block; }
+  .ctrl { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  button { min-height: 40px; min-width: 64px; }
+  .explain { font-size: 14px; color: #444441; min-height: 1.5em; }
+  .eq { background: #FAFAF7; border-left: 2px solid #B4B2A9; padding: 10px 14px; margin: 14px 0; display: flex; gap: 12px; align-items: baseline; }
+  .eq p { margin: 0; font-size: 15px; }
+  .eq-no { font-size: 12px; color: #888780; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #E4E2DA; }
+  @media (prefers-reduced-motion: reduce) {
+    .anim *, .anim *::before, .anim *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<h1>梯度下降：定义、推导与学习率的影响</h1>
+
+<section>
+<h2>1 定义</h2>
+<p><dfn data-text="definition" data-term="梯度下降">梯度下降</dfn>是一类沿负梯度方向迭代更新参数的<strong>一阶优化方法</strong>，更新式为 w ← w − η∇L(w)。</p>
+<p data-text="proposition" class="prop">当目标函数 L 为强凸、且学习率满足 0 &lt; η &lt; 2/L 时，梯度下降收敛到全局最优。</p>
+</section>
+
+<section>
+<h2>2 推导</h2>
+<p>更新式来自一阶近似，分三步。</p>
+<ol data-text="derivation">
+  <li>对 L 在 w 处作一阶泰勒展开（动作），得 L(w+d) ≈ L(w) + ∇L(w)ᵀd（表达式），因为一阶近似在邻域内成立（理由）。</li>
+  <li>取 d = −η∇L(w)（动作），得 L(w+d) ≈ L(w) − η‖∇L(w)‖²（表达式），因为负梯度方向使一阶项最小（理由）。</li>
+  <li>令 η 足够小（动作），得 L(w+d) &lt; L(w)（表达式），因为二阶项被 η² 压制（理由）。</li>
+</ol>
+<div class="eq" data-formula data-dimension="w：参数向量；η：学习率，无量纲；L：损失，无量纲" data-condition="L 二阶可微，且 η 足够小使一阶近似成立">
+  <p>w<sub>t+1</sub> = w<sub>t</sub> − η∇L(w<sub>t</sub>)</p>
+  <span class="eq-no">式 (1)</span>
+</div>
+</section>
+
+<section>
+<h2>3 迭代流程</h2>
+<p>完整的迭代流程如图 1 所示，判断框决定本轮是否继续更新。</p>
+<figure data-figure="flow">
+  <svg viewBox="0 0 480 150" role="img" aria-label="梯度下降的迭代流程图">
+    <rect x="20" y="20" width="120" height="40" rx="20" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="80" y="41" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0C447C">初始化 w</text>
+    <path d="M140 40 L190 40" fill="none" stroke="#444441" stroke-width="1.2"/>
+    <rect x="190" y="20" width="120" height="40" rx="6" fill="#FFFFFF" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="250" y="41" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#0C447C">计算梯度</text>
+    <path d="M310 40 L360 40" fill="none" stroke="#444441" stroke-width="1.2"/>
+    <path d="M400 20 L440 55 L400 90 L360 55 Z" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+    <text x="400" y="55" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#633806">‖∇L‖&lt;ε</text>
+    <path d="M400 90 L400 120 L250 120 L250 60" fill="none" stroke="#444441" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="320" y="114" font-size="12" fill="#5F5E5A">否：更新 w</text>
+    <path d="M440 55 L465 55" fill="none" stroke="#444441" stroke-width="1.2"/>
+    <text x="452" y="44" font-size="12" fill="#5F5E5A">是</text>
+  </svg>
+  <figcaption>图 1 ｜ 梯度下降的迭代流程：梯度范数小于阈值 ε 时退出循环，否则继续沿负梯度更新参数。</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>4 学习率的影响</h2>
+<p><dfn data-text="definition" data-term="学习率">学习率</dfn>超过稳定上限时，更新会越过极小值。图 2 给出三种取值下的损失曲线。</p>
+<figure data-figure="plot" data-x="轮次 / 轮" data-y="损失 / 无量纲">
+  <svg viewBox="0 0 480 180" role="img" aria-label="三种学习率下的损失收敛曲线">
+    <path d="M50 150 L50 20 M50 150 L460 150" fill="none" stroke="#888780" stroke-width="1"/>
+    <path d="M50 35 Q200 135 460 138" fill="none" stroke="#B4B2A9" stroke-width="1.5"/>
+    <path d="M50 35 Q120 132 200 133 L460 133" fill="none" stroke="#0F6E56" stroke-width="2"/>
+    <path d="M50 95 L110 40 L170 125 L230 30 L290 140 L350 25 L410 148" fill="none" stroke="#A32D2D" stroke-width="2"/>
+    <text x="54" y="16" font-size="12" fill="#444441">损失 / 无量纲</text>
+    <text x="400" y="168" font-size="12" fill="#444441">轮次 / 轮</text>
+    <text x="380" y="126" font-size="12" fill="#0F6E56">η=0.1</text>
+    <text x="380" y="142" font-size="12" fill="#5F5E5A">η=0.01</text>
+    <text x="330" y="20" font-size="12" fill="#A32D2D">η=1.2</text>
+  </svg>
+  <figcaption>图 2 ｜ 学习率与收敛行为：η=0.1 时约 60 轮到达平台，η=1.2 时损失震荡并上升。</figcaption>
+</figure>
+<p data-text="note">实践上先固定学习率，再调节迭代次数。两者同时调整时，无法判断误差变化来自哪一个。</p>
+</section>
+
+<section>
+<h2>5 逐步观察</h2>
+<p>下面的步进演示展示参数如何逐轮靠近极小值。<dfn data-text="definition" data-term="步长">步长</dfn>固定时，每轮只前进一步。</p>
+<figure class="anim" data-anim="stepper" data-primary>
+  <div data-step data-explain="第 1 步：w₀=3，梯度为 6，方向为正，下一步向负方向移动。">
+    <svg viewBox="0 0 480 130" role="img" aria-label="初始点位于极小值右侧">
+      <path d="M20 115 Q240 10 460 115" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+      <circle cx="370" cy="52" r="5" fill="#A32D2D"/>
+      <text x="382" y="52" font-size="12" fill="#2C2C2A" dominant-baseline="central">w₀=3</text>
+    </svg>
+  </div>
+  <div data-step data-explain="第 2 步：w₁=1.8，损失从 9.0 降到 3.2，移动方向仍为负。">
+    <svg viewBox="0 0 480 130" role="img" aria-label="移动到更低的位置">
+      <path d="M20 115 Q240 10 460 115" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+      <circle cx="370" cy="52" r="5" fill="#B4B2A9"/>
+      <circle cx="295" cy="80" r="5" fill="#A32D2D"/>
+      <text x="305" y="80" font-size="12" fill="#2C2C2A" dominant-baseline="central">w₁=1.8</text>
+    </svg>
+  </div>
+  <div data-step data-explain="第 3 步：w₃=0.2，与极小值距离 0.05，小于阈值，判定收敛。">
+    <svg viewBox="0 0 480 130" role="img" aria-label="收敛到极小值附近">
+      <path d="M20 115 Q240 10 460 115" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+      <circle cx="240" cy="62" r="6" fill="#0F6E56"/>
+      <text x="252" y="62" font-size="12" fill="#2C2C2A" dominant-baseline="central">w*=0</text>
+    </svg>
+  </div>
+  <div class="ctrl">
+    <button data-prev aria-label="上一步">上一步</button>
+    <span class="anim-idx" aria-live="polite"></span>
+    <button data-next aria-label="下一步">下一步</button>
+    <button data-reset aria-label="重置到第一步">重置</button>
+  </div>
+  <p class="explain" data-anim-explain aria-live="polite"></p>
+  <figcaption>图 3 ｜ 逐步迭代过程：步长固定时，参数单调靠近极小值 w*=0。</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>6 术语</h2>
+<table data-glossary>
+  <thead><tr><th>术语</th><th>英文</th><th>释义</th></tr></thead>
+  <tbody>
+    <tr><td>梯度下降</td><td>gradient descent</td><td>沿负梯度迭代更新参数的一阶优化方法</td></tr>
+    <tr><td>学习率</td><td>learning rate</td><td>每步沿负梯度移动的比例，记作 η</td></tr>
+    <tr><td>步长</td><td>step size</td><td>单次更新的位移量，等于 η 乘梯度范数</td></tr>
+  </tbody>
+</table>
+</section>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-anim]').forEach(function (root) {
+    var steps = Array.prototype.slice.call(root.querySelectorAll('[data-step]'));
+    if (!steps.length) return;
+    var i = 0, explain = root.querySelector('[data-anim-explain]'), idx = root.querySelector('.anim-idx');
+    function render() {
+      steps.forEach(function (el, k) { el.classList.toggle('on', k === i); });
+      if (idx) idx.textContent = (i + 1) + ' / ' + steps.length;
+      if (explain) explain.textContent = steps[i].dataset.explain || '';
+    }
+    function go(d) { i = Math.min(steps.length - 1, Math.max(0, i + d)); render(); }
+    root.querySelectorAll('[data-prev]').forEach(function (b) { b.addEventListener('click', function () { go(-1); }); });
+    root.querySelectorAll('[data-next]').forEach(function (b) { b.addEventListener('click', function () { go(1); }); });
+    root.querySelectorAll('[data-reset]').forEach(function (b) { b.addEventListener('click', function () { i = 0; render(); }); });
+    render();
+  });
+})();
+</script>
+
+</body>
+</html>

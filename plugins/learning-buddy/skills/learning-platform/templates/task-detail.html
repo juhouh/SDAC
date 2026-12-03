@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习任务详情</title>
+<style>
+:root{
+  --navy:#0B1220; --blue:#1E40AF; --blue-2:#2563EB; --cyan:#0891B2;
+  --green:#059669; --amber:#D97706; --red:#DC2626; --violet:#7C3AED;
+  --ink:#0F172A; --ink2:#475569; --ink3:#94A3B8; --bg:#EEF2F7; --card:#fff; --line:#E2E8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:0 0 60px}
+
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:28px 32px}
+header h1{font-size:20px;font-weight:600;letter-spacing:.3px}
+header .meta{margin-top:10px;font-size:13px;opacity:.92;display:flex;flex-wrap:wrap;gap:18px}
+header .meta b{font-weight:600}
+.progress{margin-top:18px}
+.progress .row{display:flex;justify-content:space-between;font-size:13px;opacity:.95}
+.progress .row b{font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.22);border-radius:5px;margin-top:8px;overflow:hidden}
+.bar>div{height:100%;background:#38BDF8;border-radius:5px;transition:width .6s}
+.current{margin-top:10px;font-size:12.5px;opacity:.85}
+
+section{padding:22px 32px}
+.sec-title{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.sec-title .bar-tag{width:4px;height:16px;border-radius:2px;background:var(--blue)}
+
+/* 任务信息卡 */
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:13.5px;color:var(--ink2)}
+.info .kv{display:flex;gap:8px;padding:5px 0}
+.info .kv b{color:var(--ink);flex-shrink:0;width:88px}
+.info .st{font-size:12px;padding:1px 10px;border-radius:9px;font-weight:600}
+.info .st.done{background:#ECFDF5;color:var(--green)}
+.info .st.doing{background:#FFF7ED;color:var(--amber)}
+.info .st.prep{background:#F1F5F9;color:var(--ink3)}
+
+/* 知识点状态（紧凑表格式行，多列自适应铺满宽度） */
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}
+.kp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.kp .ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.kp.master .ic{background:#ECFDF5;color:var(--green)}
+.kp.learning .ic{background:#FFF7ED;color:var(--amber)}
+.kp.todo .ic{background:#F1F5F9;color:var(--ink3)}
+.kp .n{flex:1;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp .s{font-size:11px;flex-shrink:0;font-weight:500}
+.kp .rt{font-size:10.5px;color:var(--ink2);background:#F1F5F9;border-radius:8px;padding:1px 8px;flex-shrink:0;white-space:nowrap}
+.kp .ev{font-size:11px;color:var(--ink3);flex-shrink:1;min-width:0;flex:1 1 auto;word-break:break-word;padding-left:8px;border-left:1px solid var(--line)}
+.kp.master .s{color:var(--green)}
+.kp.learning .s{color:var(--amber)}
+.kp.todo .s{color:var(--ink3)}
+/* v1.5.18：初步达成（证据 1–2 条）· 知识点类型标签 · 材料新鲜度徽标 */
+.kp.doing .ic{background:#EFF6FF;color:var(--blue-2)}
+.kp.doing .s{color:var(--blue-2)}
+.kp .tp{font-size:11.5px;color:var(--ink3);background:#F1F5F9;border-radius:4px;padding:1px 6px;flex-shrink:0}
+.fresh{font-size:11.5px;border-radius:4px;padding:1px 6px;flex-shrink:0}
+.fresh.stale{background:#FEF2F2;color:#B91C1C}
+.fresh.unknown{background:#F1F5F9;color:var(--ink3)}
+[hidden]{display:none!important}
+
+/* 掌握度 */
+.mastery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.mk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.mk .n{font-size:13px;font-weight:500;color:var(--ink)}
+.mk .r{font-size:13px;font-weight:600;margin-top:6px}
+.mk .r.g{color:var(--green)} .mk .r.a{color:var(--amber)} .mk .r.r{color:var(--red)} .mk .r.n{color:var(--ink3)}
+
+/* 会话卡 */
+.sess{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.sess a.head{display:flex;align-items:center;gap:12px;padding:14px 18px;text-decoration:none;color:var(--ink);transition:background .15s}
+.sess a.head:hover{background:#F8FAFC}
+.sess .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.sess.done .ic{background:#ECFDF5;color:var(--green)}
+.sess.doing .ic{background:#FFF7ED;color:var(--amber)}
+.sess .name{flex:1;font-size:14px;font-weight:500}
+.sess .name small{display:block;font-size:12px;color:var(--ink3);font-weight:400;margin-top:2px}
+.sess .tp{font-size:11px;padding:1px 8px;border-radius:9px;flex-shrink:0;font-weight:500}
+.tp.lesson{background:#ECFDF5;color:var(--green)}
+.tp.self{background:#EFF6FF;color:var(--blue-2)}
+.tp.review{background:#FFF7ED;color:var(--amber)}
+.sess .st{font-size:12px;font-weight:600;flex-shrink:0}
+.sess.done .st{color:var(--green)}
+.sess.doing .st{color:var(--amber)}
+.sess .go{font-size:12px;color:var(--blue-2);flex-shrink:0}
+
+/* 报告展开卡 */
+.rep{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.rep .head{display:flex;align-items:center;gap:12px;padding:12px 18px;cursor:pointer;transition:background .15s}
+.rep .head:hover{background:#F8FAFC}
+.rep .head .t{flex:1;font-size:13px;color:var(--ink2)}
+.rep .head .d{color:var(--ink3);font-size:12px;flex-shrink:0}
+.rep .arrow{font-size:12px;color:var(--ink3);transition:transform .2s;flex-shrink:0}
+.rep.open .arrow{transform:rotate(180deg)}
+.rep .body{display:none;padding:0 20px 16px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--ink2);max-height:440px;overflow:auto}
+.rep.open .body{display:block}
+.lv{font-size:11px;padding:1px 8px;border-radius:9px;flex-shrink:0}
+.lv.unit{background:#F5F3FF;color:var(--violet)}
+.lv.self{background:#EFF6FF;color:var(--blue-2)}
+.lv.review{background:#FFF7ED;color:var(--amber)}
+.lv.task{background:#ECFDF5;color:var(--green)}
+/* v1.5.21：待复核（上报通道）/ 载体自查（历史）*/
+.lv.fh{background:#FEF2F2;color:#B91C1C}
+.lv.zc{background:#F1F5F9;color:var(--ink3)}
+
+a.link{flex:1;color:var(--blue-2);text-decoration:none;font-size:13px;word-break:break-all}
+a.link:hover{text-decoration:underline}
+/* v1.5.21：内嵌会话的「知识点掌握度」区——此前复用 session-workspace 的 .mastery/.mk 结构
+   但本页未定义这些样式 → 卡片无边框、状态色与「类型·门」徽标全部塌陷（结构在、样式不在） */
+.mastery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.mk .n{font-size:13px;font-weight:500;color:var(--ink)}
+.mk .r{font-size:13px;font-weight:600;margin-top:6px}
+.mk .r.g{color:var(--green)} .mk .r.a{color:var(--amber)} .mk .r.r{color:var(--red)} .mk .r.n{color:var(--ink3)}
+.mk .st{font-size:12px;font-weight:600;margin-top:6px}
+.mk .st.master{color:var(--green)}
+.mk .st.doing{color:var(--blue-2)}
+.mk .st.learning{color:var(--amber)}
+.mk .st.todo{color:var(--ink3)}
+.mk .tg{font-size:11px;color:var(--ink3);background:#F1F5F9;border-radius:4px;padding:1px 6px;margin-top:6px;display:inline-block}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rows .item{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.rows .item:last-child{border-bottom:none}
+.rows .item .t{flex:1;color:var(--ink2)}
+.rows .item .d{color:var(--ink3);font-size:12px;flex-shrink:0}
+.empty{color:var(--ink3);font-size:13px;text-align:center;padding:20px}
+/* v1.5.13 材料区按学习单元归并：历史逐知识点载体折叠块 */
+.lg{margin:0;padding:0 18px 4px;border-bottom:1px solid var(--line);background:var(--card)}
+.lg>summary{cursor:pointer;font-size:12px;color:var(--ink3);padding:10px 0;min-height:24px;list-style:revert}
+.lg>summary:hover{color:var(--blue-2)}
+.lg .res-item,.lg .item{padding:8px 0;border-bottom:none;opacity:.9}
+.sub-title{font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px}
+.back{margin:18px 32px 0;font-size:13px}
+.back a{color:var(--blue-2);text-decoration:none}
+.back a:hover{text-decoration:underline}
+
+/* 会话栏目（内嵌会话内容：单会话直接展开，多会话 tabs 切换） */
+.sess-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sess-tab{font-size:13px;padding:6px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;font-weight:500;transition:all .15s}
+.sess-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sess-pane{display:none}
+.sess-pane.active{display:block}
+.sess-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sess-head .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.sess-head.done .ic{background:#ECFDF5;color:var(--green)}
+.sess-head.doing .ic{background:#FFF7ED;color:var(--amber)}
+.sess-head .nm{font-size:14px;font-weight:600;flex:1}
+.sess-head .pr{font-size:12.5px;color:var(--ink2)}
+.sess-head .pr b{font-weight:600}
+.sess-prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.sess-prog>div{height:100%;background:#38BDF8;border-radius:4px}
+
+/* 会话内任务卡 */
+.task{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.task .head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;transition:background .15s}
+.task .head:hover{background:#F8FAFC}
+.task .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.task.done .ic{background:#ECFDF5;color:var(--green)}
+.task.current .ic{background:#FFF7ED;color:var(--amber)}
+.task.pending .ic{background:#F1F5F9;color:var(--ink3)}
+.task .name{flex:1;font-size:14px;font-weight:500}
+.task .tag{font-size:12px;color:var(--ink3)}
+.task .st{font-size:12px;font-weight:600;flex-shrink:0}
+.task.done .st{color:var(--green)}
+.task.current .st{color:var(--amber)}
+.task.pending .st{color:var(--ink3)}
+.task .arrow{font-size:12px;color:var(--ink3);transition:transform .2s;flex-shrink:0}
+.task.open .arrow{transform:rotate(180deg)}
+.task .body{display:none;padding:0 18px 16px;border-top:1px solid var(--line);padding-top:14px}
+.task.open .body{display:block}
+.task .body .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;font-size:13px;margin-bottom:10px}
+.task .body .kv span{color:var(--ink2)}
+.task .body .kv b{color:var(--ink);font-weight:500}
+.task .body .sum{font-size:13px;color:var(--ink2);margin-bottom:6px}
+.task .body .sum b{color:var(--ink);font-weight:500}
+
+/* 会话日志时间线 */
+details.timeline{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:16px}
+details.timeline summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
+details.timeline summary::-webkit-details-marker{display:none}
+details.timeline summary .ar{transition:transform .2s;color:var(--ink3);font-size:12px}
+details.timeline[open] summary .ar{transform:rotate(90deg)}
+.tl{margin-top:14px;border-left:2px solid var(--line);padding-left:16px;margin-left:5px}
+.tl .e{margin-bottom:12px}
+.tl .e .tm{font-size:12px;color:var(--ink3)}
+.tl .e .tx{font-size:13px;color:var(--ink2)}
+/* 学习资源：本页打开按钮 */
+.res-item{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.res-item:last-child{border-bottom:none}
+.res-item .t{flex:1;color:var(--ink2);min-width:140px}
+.res-item .d{color:var(--ink3);font-size:12px;flex-shrink:0}
+.btn-open{font-size:12px;font-weight:500;color:#fff;background:var(--blue-2);border:none;border-radius:8px;padding:5px 12px;cursor:pointer;flex-shrink:0;font-family:inherit}
+.btn-open:hover{background:var(--blue)}
+.res-item a.link2{font-size:12px;color:var(--ink3);text-decoration:none;flex-shrink:0;min-height:24px;display:inline-flex;align-items:center}
+.res-item a.link2:hover{color:var(--blue-2);text-decoration:underline}
+.rep .head .btn-open{margin-left:2px}
+
+/* 本页查看器（覆盖层，URL 不变）—— 与课程总览一致的平台蓝体系 */
+#viewer{position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;flex-direction:column}
+#viewer.on{display:flex}
+#viewer .vbar{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 18px;min-height:58px;
+  background:var(--card);border-bottom:1px solid var(--line);color:var(--ink);
+  box-shadow:0 1px 4px rgba(15,23,42,.06)}
+#viewer .vbar .vb{background:var(--blue-2);border:1px solid var(--blue-2);color:#fff;font-size:13px;border-radius:8px;
+  padding:6px 14px;cursor:pointer;font-weight:500;text-decoration:none;flex-shrink:0;white-space:nowrap;
+  font-family:inherit;transition:background .15s,border-color .15s}
+#viewer .vbar .vb:hover{background:var(--blue);border-color:var(--blue)}
+#viewer .vbar .vb.ghost{background:var(--card);border-color:var(--line);color:var(--ink2)}
+#viewer .vbar .vb.ghost:hover{background:var(--bg);border-color:var(--ink3)}
+#viewer .vbar .vt{flex:1;font-size:15px;font-weight:600;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#viewer .vbar .vk{font-size:11px;padding:2px 9px;border-radius:9px;background:#EFF6FF;color:var(--blue-2);
+  border:1px solid #BFDBFE;flex-shrink:0;font-weight:500}
+#viewer .vbody{flex:1;min-height:0;position:relative;background:var(--bg)}
+#viewer iframe{width:100%;height:100%;border:0;display:block;background:var(--card)}
+#viewer iframe.hide{display:none}
+#viewer .vtext{position:absolute;inset:0;overflow:auto;padding:26px 40px;background:var(--card);
+  font-size:14px;line-height:1.9;color:var(--ink2)}
+#viewer .vtext.hide{display:none}
+#viewer .vtext .md-h{font-size:15px;font-weight:700;color:var(--blue);margin:22px 0 10px;padding-left:10px;
+  border-left:4px solid var(--blue-2)}
+#viewer .vtext .md-h:first-child{margin-top:0}
+#viewer .vtext .md-li{padding-left:16px;color:var(--ink2);margin:5px 0}
+#viewer .vtext .md-p{color:var(--ink2);margin:8px 0}
+#viewer .vtext .md-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:12px 0;background:var(--card)}
+#viewer .vtext .md-table td{border:1px solid var(--line);padding:8px 11px;color:var(--ink2)}
+
+/* 悬浮回顶（平台蓝） */
+#totop{position:fixed;right:22px;bottom:26px;width:44px;height:44px;border-radius:10px;
+  background:var(--blue);color:#fff;border:1px solid var(--blue);font-size:16px;cursor:pointer;display:none;
+  align-items:center;justify-content:center;z-index:900;font-family:inherit;box-shadow:0 2px 6px rgba(30,64,175,.25)}
+#totop.on{display:flex}
+#totop:hover{background:var(--blue-2)}
+@media(max-width:640px){
+  header,section{padding-left:18px;padding-right:18px}
+  #viewer .vbar{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  #viewer .vbar .vt{width:100%;order:-1}
+}
+@media print{
+  #viewer,#totop{display:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="back"><a href="learning-workspace.html">← 返回课程总览</a></div>
+<header>
+  <h1 id="title">学习任务详情</h1>
+  <div class="meta">
+    <span>学生：<b id="stu"></b></span>
+    <span>课程：<b id="course"></b></span>
+    <span>学习路线：<b id="route"></b></span>
+  </div>
+  <div class="progress">
+    <div class="row"><span>知识点掌握进度</span><b id="pct"></b></div>
+    <div class="bar"><div id="bar"></div></div>
+    <div class="current" id="cur"></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>学习材料（讲解与演示）<span id="staleTip" class="fresh stale" hidden></span></div>
+  <div id="contents"></div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>任务知识点掌握度</div>
+  <div class="kps" id="kps"></div>
+</section>
+
+<section id="pendingSec" hidden>
+  <div class="sec-title"><span class="bar-tag"></span>待巩固（按当前证据判定，达标即自动移出）</div>
+  <div class="kps" id="pending"></div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>学习会话（推进本任务的会话）</div>
+  <div id="sessions"></div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>学习成果</div>
+  <div class="sub-title">学习报告</div>
+  <div id="reports"></div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>任务信息</div>
+  <div class="info" id="info"></div>
+</section>
+
+<section>
+  <div class="sec-title"><span class="bar-tag"></span>碎片式学习（本任务相关）</div>
+  <div id="fragments"></div>
+</section>
+</div>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-label="学习资源查看器" aria-hidden="true">
+  <div class="vbar">
+    <button class="vb" id="vback" aria-label="返回任务工作台">← 返回任务工作台</button>
+    <button class="vb" id="vhome" aria-label="回到任务工作台首页">⌂ 回到任务工作台首页</button>
+    <span class="vk" id="vkind"></span>
+    <span class="vt" id="vtitle"></span>
+    <button class="vb ghost" id="vreload" aria-label="重新载入">⟳ 重新载入</button>
+    <a class="vb ghost" id="vsolo" href="#" aria-label="单独打开">↗ 单独打开</a>
+  </div>
+  <div class="vbody">
+    <iframe id="vframe" title="学习资源内容" src="about:blank"></iframe>
+    <div class="vtext hide" id="vtext"></div>
+  </div>
+</div>
+<button id="totop" aria-label="回到任务工作台首页" title="回到任务工作台首页">↑</button>
+
+<script id="workspace-data" type="application/json">/*__WORKSPACE_DATA__*/{}</script>
+<script>
+const D = JSON.parse(document.getElementById('workspace-data').textContent);
+
+// ---------- 本页查看器（覆盖层打开学习资源，页面 URL 始终不变） ----------
+var RES = [];
+var viewMemo = 0;
+
+function openViewer(o){
+  if(!o) return;
+  viewMemo = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const vw = document.getElementById('viewer');
+  const fr = document.getElementById('vframe');
+  const tx = document.getElementById('vtext');
+  const solo = document.getElementById('vsolo');
+  document.getElementById('vtitle').textContent = o.title || '学习资源';
+  document.getElementById('vkind').textContent = o.kind || '';
+  if(o.mode === 'html'){
+    tx.classList.add('hide');
+    fr.classList.remove('hide');
+    fr.setAttribute('src', o.src);
+    solo.style.display = '';
+    solo.setAttribute('href', o.src);
+  } else {
+    fr.classList.add('hide');
+    fr.setAttribute('src', 'about:blank');
+    tx.classList.remove('hide');
+    tx.innerHTML = renderMD(o.md);
+    solo.style.display = 'none';
+  }
+  vw.classList.add('on');
+  vw.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  const bk = document.getElementById('vback');
+  if(bk && bk.focus) bk.focus();
+}
+
+function closeViewer(toTop){
+  const vw = document.getElementById('viewer');
+  const fr = document.getElementById('vframe');
+  vw.classList.remove('on');
+  vw.setAttribute('aria-hidden','true');
+  fr.setAttribute('src','about:blank');
+  document.body.style.overflow = '';
+  window.scrollTo(0, toTop ? 0 : viewMemo);
+}
+
+// v1.5.18：材料新鲜度徽标（知识库指纹一致 → 不显示；不一致 → 提示可能过期；未登记 → 灰色说明）
+function freshTag(f){
+  if (f === 'stale') return '<span class="fresh stale" title="知识库已更新，本材料内容可能过期">⚠ 知识库已更新</span>';
+  if (f === 'unknown') return '<span class="fresh unknown" title="本材料生成于 v1.5.18 之前，未登记知识库指纹">未登记新鲜度</span>';
+  return '';
+}
+
+function resRow(c){
+  const i = RES.push({title:c.fname, kind:c.kind, mode:'html', src:c.rel}) - 1;
+  const isAnim = c.isAnim;
+  let h = `<div class="res-item"><span class="lv ${isAnim?'review':'task'}">${c.kind}</span>`
+    + `<span class="t">${c.fname}</span>`
+    + `<button class="btn-open" onclick="openViewer(RES[${i}])">在本页打开</button>`
+    + `<a class="link2" href="${c.rel}">单独打开 ↗</a>`
+    + freshTag(c.fresh)
+    + `<span class="d">${c.date}</span></div>`;
+  // v1.5.13：本学习单元的历史逐知识点载体折叠呈现（已被整体学习载体取代，不删除、可回看）
+  const lg = (c.group||[]).filter(g=>g.legacy);
+  if (lg.length){
+    h += `<details class="lg"><summary>本单元历史材料（逐知识点粒度，${lg.length} 项，已被整体载体取代）</summary>`
+      + lg.map(g=>{
+          const j = RES.push({title:g.fname, kind:c.kind, mode:'html', src:g.rel}) - 1;
+          return `<div class="res-item"><span class="lv prep">历史</span>`
+            + `<span class="t">${g.fname}</span>`
+            + `<button class="btn-open" onclick="openViewer(RES[${j}])">在本页打开</button>`
+            + `<a class="link2" href="${g.rel}">单独打开 ↗</a>`
+            + `<span class="d">${g.date}</span></div>`;
+        }).join('')
+      + `</details>`;
+  }
+  return h;
+}
+
+function repOpenBtn(r){
+  const i = RES.push({title:r.fname, kind:r.level, mode:'text', md:r.content}) - 1;
+  return `<button class="btn-open" onclick="event.stopPropagation();openViewer(RES[${i}])">在本页打开</button>`;
+}
+
+const ROUTE_ZH = {standard:"标准路线",inquiry:"探究路线",cram:"速成路线",deep:"深度路线",tasklist:"按备课包任务单路线"};
+const TYPE_ZH = {lesson:"备课包学习",self:"自由学习",review:"复习回看"};
+const ST_ZH = {已完成:"done",进行中:"doing",未开始:"",待备课:"prep"};
+// v1.5.21：知识点**掌握状态** → 样式类（与 session-workspace.html 的 ST_CLS 同名同义，勿单改一处）
+const KP_CLS = {'已掌握':'master','初步达成':'doing','学习中':'learning','未开始':'todo'};
+// v1.5.43（F14）：空态文案三分——原实现把三种情形都说成「尚未关联备课包，待教师备课后显示」，
+// 于是「已备课但取值被污染（反引号等）解析不出」被误报为「教师还没备课」，是本次误诊的根源。
+//   D.spec_ok=false 且 D.spec=''  → 真未回填（正常的待备课过渡态）
+//   D.spec_ok=false 且 D.spec≠''  → 已回填但解析不出（带诊断，提示核对备课包）
+const SPEC_HINT = D.spec_ok ? '' : (D.spec
+  ? `已关联备课包 ${D.spec}，但未解析出知识点（请核对 specs/${D.spec}.md 是否存在「学习范围与目标」知识点表）`
+  : '本任务尚未关联备课包（知识点未知），待教师备课后显示');
+
+document.getElementById('title').textContent = `学习任务 · ${D.task_name}`;
+document.getElementById('stu').textContent = D.student_name ? `${D.student_name}（${D.student_id}）` : D.student_id;
+document.getElementById('course').textContent = D.course_name;
+document.getElementById('route').textContent = ROUTE_ZH[D.route] || D.route || '—';
+// v1.5.43（F14）：是否已备课只认后端 spec_ok（原按 D.total 二次推导，与后端判据不一致）
+// v1.5.44：文案须与口径相符——done = **已掌握 ＋ 初步达成**（course-schema「任务进度」），
+//   故不得写作「已掌握」（实测：done=2/2 而两知识点均为「初步达成」→ 同页自相矛盾）。
+document.getElementById('pct').textContent = D.spec_ok ? `${D.done}/${D.total} · ${D.percent}%` : '待备课';
+document.getElementById('bar').style.width = (D.percent||0) + '%';
+document.getElementById('cur').textContent = '更新于 ' + D.updated;
+
+// 任务信息
+const info = document.getElementById('info');
+const stCls = ST_ZH[D.status] || '';
+info.innerHTML = `
+  <div class="kv"><b>任务ID</b><span>${D.task_id}</span></div>
+  <div class="kv"><b>任务名</b><span>${D.task_name}</span></div>
+  <div class="kv"><b>周次</b><span>${D.weeks}</span></div>
+  <div class="kv"><b>关联备课包</b><span>${D.spec_ok ? 'specs/' + D.spec + '.md' : (D.spec ? D.spec + '（未解析出知识点，请核对备课包）' : '（待备课）')}</span></div>
+  <div class="kv"><b>状态</b><span class="st ${stCls}">${D.status}</span></div>`;
+
+// 任务知识点状态（v1.5.18：按知识点**类型**分门判定——记忆/步骤 = 定量门：归一化递增加权正确率 + 证据条数；概念/设计 = 定性门：目标测评达成或费曼复述）
+const kps = document.getElementById('kps');
+if (D.kps.length) {
+  kps.innerHTML = D.kps.map(k=>{
+    const cls = k.status==='已掌握'?'master':(k.status==='初步达成'?'doing':(k.status==='学习中'?'learning':'todo'));
+    const ic = k.status==='已掌握'?'✓':(k.status==='初步达成'?'◐':(k.status==='学习中'?'●':'○'));
+    const rt = (k.rate && k.rate!=='—') ? `<span class="rt">${k.rate}${(k.grade && k.grade!=='尚未测验') ? ' · ' + k.grade : ''}</span>` : '';
+    const tp = k.type ? `<span class="tp">${k.type} · ${k.gate}门</span>` : '';
+    const nt = k.note ? `<span class="ev">${k.note}</span>` : '';
+    // v1.5.21：定量门（记忆/步骤）**不采用定性证据**是设计正确，但「目标测评：全部达成」与
+    // 「掌握状态：初步达成」并排显示必然误导 → 标注该测评是否计入本类型判定门。
+    const evGate = (k.eval && k.gate === '定量') ? '（参考项 · 不计入本类型判定门，以测验证据为准）' : '';
+    const ev = k.eval ? `<span class="ev">目标测评：${k.eval}${evGate}</span>` : '';
+    // v1.5.21：补证据条数（另两份模板已有，此页漏）
+    const nn = (k.n && k.gate === '定量') ? `<span class="tp">${k.n} 条证据</span>` : '';
+    return `<div class="kp ${cls}"><span class="ic">${ic}</span><span class="n">${k.name}</span><span class="s">${k.status}</span>${tp}${rt}${nn}${nt}${ev}</div>`;
+  }).join('');
+} else kps.innerHTML = '<div class="empty">' + SPEC_HINT + '</div>';
+
+// v1.5.18：待巩固清单（**派生重算**：当前加权 <60% 或证据不足；后续证据达标即自动移出，不保留历史污点）
+const pend = D.pending || [];
+if (pend.length) {
+  document.getElementById('pendingSec').hidden = false;
+  document.getElementById('pending').innerHTML = pend.map(p=>{
+    const cls = p.status==='初步达成' ? 'doing' : 'learning';
+    const ic = p.status==='初步达成' ? '◐' : '●';
+    // v1.5.21：类型/门/备注空值守卫——缺字段时原样输出 `undefined · undefined门`（教师侧答疑噪音）
+    const tp2 = (p.type && p.gate) ? `<span class="tp">${p.type} · ${p.gate}门</span>` : '';
+    const nt2 = p.note ? `<span class="ev">${p.note}</span>` : '';
+    return `<div class="kp ${cls}"><span class="ic">${ic}</span><span class="n">${p.name}</span><span class="s">${p.status}</span>${tp2}${nt2}</div>`;
+  }).join('');
+}
+
+// 学习会话（内嵌会话内容：单会话直接展开，多会话 tabs 切换；不生成独立会话工作台文件）
+const ss = document.getElementById('sessions');
+if (D.sessions.length) {
+  const tabs = D.sessions.length > 1
+    ? '<div class="sess-tabs">' + D.sessions.map((s,i)=>
+        `<button class="sess-tab${i===0?' active':''}" data-i="${i}">${TYPE_ZH[s.type]||s.type} · ${s.title}（${s.date}）</button>`).join('') + '</div>'
+    : '';
+  ss.innerHTML = tabs + '<div class="sess-panes">' +
+    D.sessions.map((s,i)=>`<div class="sess-pane${i===0?' active':''}" data-pane="${i}">${renderSession(s)}</div>`).join('') +
+    '</div>';
+  ss.querySelectorAll('.sess-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      ss.querySelectorAll('.sess-tab').forEach(b=>b.classList.remove('active'));
+      ss.querySelectorAll('.sess-pane').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      ss.querySelector(`.sess-pane[data-pane="${btn.dataset.i}"]`).classList.add('active');
+    });
+  });
+} else ss.innerHTML = '<div class="empty">' + (D.spec_ok ? '暂无本学习任务的会话记录，完成学习后自动生成' : SPEC_HINT) + '</div>';
+
+function renderSession(s){
+  const sd = s.data || {};
+  const doneCls = s.status==='已完成' ? 'done' : 'doing';
+  const ic = s.status==='已完成' ? '✓' : '●';
+  const tasks = (sd.taskchain||[]).map((t,i)=>{
+    const open = t.status==='done' ? 'open' : '';
+    const body = (t.summary||t.mastery||t.problem||t.advice) ? `
+      <div class="body">
+        ${(t.mastery||t.problem)?`<div class="kv">
+          ${t.mastery?`<span>掌握情况：<b>${t.mastery}</b></span>`:''}
+          ${t.problem?`<span>存在问题：<b>${t.problem}</b></span>`:''}
+        </div>`:''}
+        ${t.summary?`<div class="sum"><b>学到了什么：</b>${t.summary}</div>`:''}
+        ${t.advice?`<div class="sum"><b>学习建议：</b>${t.advice}</div>`:''}
+      </div>` : `<div class="body"><div class="sum" style="color:var(--ink3)">本任务暂无阶段性总结</div></div>`;
+    return `<div class="task ${t.status} ${open}">
+      <div class="head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ic">${t.status==='done'?'✓':(t.status==='current'?'●':'○')}</span>
+        <span class="name">${i+1}. ${t.name}</span>
+        ${t.kp_display?`<span class="tag">${t.kp_display}</span>`:''}
+        <span class="st">${t.status==='done'?'已完成':(t.status==='current'?'进行中':'待学')}</span>
+        <span class="arrow">▾</span>
+      </div>${body}
+    </div>`;
+  }).join('') || '<div class="empty">本次会话暂无任务链</div>';
+  // v1.5.21：内嵌会话掌握度补齐「掌握状态 + 类型·门 + 证据条数」——原只显示正确率与评级，
+  // 「初步达成」不可辨识（与课程总览/会话页同卡不同信息），教师端无法据此判断是否计入进度
+  const mastery = (sd.mastery_grid||[]).map(m=>{
+    const cls = m.grade==='优秀'||m.grade==='良好'?'g':(m.grade==='需巩固'?'a':(m.grade==='未掌握'?'r':'n'));
+    const st = m.status || '';
+    const stc = KP_CLS[st] || 'todo';
+    const tg = (m.type && m.gate) ? `<div class="tg">${m.type} · ${m.gate}门 ｜ 证据 ${m.n||0} 条</div>` : '';
+    return `<div class="mk"><div class="n">${m.name}</div>${st?`<div class="st ${stc}">${st}</div>`:''}<div class="r ${cls}">${m.rate==='—'?'尚未测验':m.rate+' · '+m.grade}</div>${tg}</div>`;
+  }).join('') || '<div class="empty">暂无掌握度数据</div>';
+  const tl =(sd.timeline||[]).map(e=>`<div class="e"><div class="tm">${e.time}</div><div class="tx">${e.text}</div></div>`).join('') || '<div class="empty">暂无学习日志</div>';
+  return `
+    <div class="sess-head ${doneCls}">
+      <span class="ic">${ic}</span>
+      <span class="nm">${TYPE_ZH[s.type]||s.type} · ${s.title}</span>
+      <span class="pr">任务链 <b>${s.done}/${s.total||'—'}</b> · ${s.status}</span>
+    </div>
+    <div class="sess-prog"><div style="width:${sd.percent||0}%"></div></div>
+    <div class="sub-title">学习任务链</div>
+    ${tasks}
+    <div class="sub-title" style="margin-top:16px">知识点掌握度</div>
+    <div class="mastery">${mastery}</div>
+    <details class="timeline">
+      <summary>本会话学习日志 <span class="ar">▶</span></summary>
+      <div class="tl">${tl}</div>
+    </details>`;
+}
+
+function renderMD(md){
+  if(!md) return '<div style="color:var(--ink3)">暂无内容</div>';
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  let html='', inTbl=false;
+  const lines = md.split(/\r?\n/);
+  for(const raw of lines){
+    const t = raw.trim();
+    if(!t){ if(inTbl){html+='</table>';inTbl=false;} continue; }
+    if(t.startsWith('|')){
+      if(!inTbl){html+='<table class="md-table">';inTbl=true;}
+      const cells = t.split('|').slice(1,-1).map(c=>fmt(c.trim()));
+      if(cells.every(c=>/^:?-{2,}:?$/.test(c))) continue;
+      html+='<tr>'+cells.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+      continue;
+    }
+    if(inTbl){html+='</table>';inTbl=false;}
+    if(/^-{3,}$/.test(t)) continue;
+    let m=t.match(/^(#{1,4})\s+(.*)$/);
+    if(m){html+=`<div class="md-h">${fmt(m[2])}</div>`;continue;}
+    m=t.match(/^[-*]\s+(.*)$/);
+    if(m){html+=`<div class="md-li">· ${fmt(m[1])}</div>`;continue;}
+    m=t.match(/^\d+[.、]\s*(.*)$/);
+    if(m){html+=`<div class="md-li">${fmt(m[1])}</div>`;continue;}
+    html+=`<p class="md-p">${fmt(t)}</p>`;
+  }
+  if(inTbl)html+='</table>';
+  return html;
+}
+
+const rp = document.getElementById('reports');
+if (D.reports.length) {
+  rp.innerHTML = D.reports.map(r=>{
+    const lv = r.level==='学习单元级'?'unit':(r.level==='自由学习'?'self':(r.level==='复习'?'review':'task'));
+    return `<div class="rep">
+      <div class="head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lv ${lv}">${r.level}</span>
+        <span class="t">${r.fname}</span>
+        ${repOpenBtn(r)}
+        <span class="d">${r.date}</span>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="body">${renderMD(r.content)}</div>
+    </div>`;
+  }).join('');
+} else rp.innerHTML = '<div class="empty">暂无学习报告，说「生成学习报告」可生成</div>';
+
+const ct = document.getElementById('contents');
+if (D.contents.length) {
+  // v1.5.48：**非教师内容必须明示**——carrier_ok=false（本单元教师载体未就位）却仍有材料时，
+  //   这些是**存量学生端旧产物**（非教师发布）。此前与教师载体**无差别混排** → 学生误当作
+  //   本单元学习内容、掩盖「未重新备课」（v1.5.47 端到端测验登记的 D2 表象）。故加警示条。
+  const _warnBar = (D.carrier_ok === true) ? '' :
+    '<div class="empty" style="text-align:left;color:var(--amber);background:#FFFBEB;'
+    + 'border:1px solid #FDE68A;border-radius:8px;padding:10px 12px;margin-bottom:10px">'
+    + '⚠ 以下为历史学习材料，<b>非本单元教师发布</b>的学习内容；本单元的学习内容请联系教师补充'
+    + '</div>';
+  ct.innerHTML = _warnBar + '<div class="rows">' + D.contents.map(c=>resRow(c)).join('') + '</div>';
+// v1.5.20：过期材料汇总提示（stale_count 取全量、不受材料列表 8 条截断影响）
+// v1.5.21：提示元素为可选（会话页原无 #staleTip，已补；此处仍加空守卫防模板缺失时报错）
+const _sn = D.stale_count || 0;
+if (_sn) {
+  const _st = document.getElementById('staleTip');
+  if (_st) { _st.hidden = false; _st.textContent = `⚠ ${_sn} 份材料的知识库已更新，可能过期`; }
+}
+} else {
+  // v1.5.47：空态文案**按数据源分支**——「空」≠「错」。三种互斥情形，文案必须正确：
+  //   ① 已备课但教师载体未就位（carrier_ok=false，存量备课包未重新备课）→ 正常过渡态，须提示联系教师
+  //   ② 任务尚未关联备课包（spec_ok=false）→ 待备课过渡态
+  //   ③ 已备课且有载体、但材料扫描未命中 → 属异常，文案指向教师
+  const _mk = (D.carrier_ok === true);
+  let _msg;
+  if (!D.spec_ok) {
+    _msg = '本任务尚未关联备课包，学习内容待教师备课后提供';
+  } else if (_mk) {
+    _msg = '未找到本单元的学习内容文件，请联系教师检查发布包';
+  } else {
+    _msg = '本单元暂无教师发布的学习内容，请联系教师补充';
+  }
+  ct.innerHTML = '<div class="empty">' + _msg + '</div>';
+}
+
+// 碎片式学习（本任务相关：专项直达/自由答疑，按知识点归属）
+const fg = document.getElementById('fragments');
+if (D.fragments.length) {
+  fg.innerHTML = '<div class="rows">' + D.fragments.map(f=>
+    `<div class="item"><span class="lv ${(f.kind==='专项直达'?'task':(f.kind==='待复核'?'fh':(f.kind==='载体自查'?'zc':'self')))}">${f.kind}</span><span class="t">${f.content}</span><span class="d">${f.time}</span></div>`).join('') + '</div>';
+} else fg.innerHTML = '<div class="empty">暂无本任务的碎片式学习记录</div>';
+
+// ---------- 查看器交互（返回 / 回首页 / 重新载入 / Esc / 悬浮回顶） ----------
+document.getElementById('vback').addEventListener('click', function(){ closeViewer(false); });
+document.getElementById('vhome').addEventListener('click', function(){ closeViewer(true); });
+document.getElementById('vreload').addEventListener('click', function(){
+  const fr = document.getElementById('vframe');
+  const cur = fr.getAttribute('src');
+  if(cur && cur !== 'about:blank'){ fr.setAttribute('src', 'about:blank'); setTimeout(function(){ fr.setAttribute('src', cur); }, 30); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && document.getElementById('viewer').classList.contains('on')) closeViewer(false);
+});
+
+const totop = document.getElementById('totop');
+window.addEventListener('scroll', function(){
+  totop.classList.toggle('on', (window.pageYOffset || document.documentElement.scrollTop || 0) > 400);
+}, {passive:true});
+totop.addEventListener('click', function(){ window.scrollTo(0, 0); });
+
+</script>
+<footer style="margin-top:28px;padding:18px 20px 26px;border-top:1px solid var(--line);text-align:center;color:var(--ink3);font-size:12px;line-height:1.9">
+  教学智能体双端系统 v{{SYS_VERSION}} · 数智化课程建设与备课专家（MTT智能助教） / 个性化学习引导专家（MTT智能学伴）<br>
+  开发单位：陕西师范大学 · 现代教学技术教育部重点实验室 · Dr.H<br>
+  © 2026 陕西师范大学 现代教学技术教育部重点实验室 · 版权所有，未经授权不得复制、传播或用于商业用途
+</footer>
+
+</body>
+</html>

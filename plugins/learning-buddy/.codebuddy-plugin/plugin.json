@@ -1,0 +1,67 @@
+{
+  "name": "learning-buddy",
+  "version": "1.5.54",
+  "description": "Student-side personalized learning companion: imports teacher course/lesson packages, learns under specification constraints with personalized preferences, and generates learning reports",
+  "author": {
+    "name": "WorkBuddy",
+    "email": ""
+  },
+  "agents": [
+    "./agents/learning-buddy.md"
+  ],
+  "skills": [
+    "./skills/course-import",
+    "./skills/learning-platform",
+    "./skills/report",
+    "./skills/learning-chain"
+  ],
+  "expertType": "agent",
+  "agentName": "learning-buddy",
+  "displayName": {
+    "en": "Learning Buddy",
+    "zh": "MTT智能学伴"
+  },
+  "profession": {
+    "en": "Personalized Learning Companion",
+    "zh": "个性化学习引导专家"
+  },
+  "displayDescription": {
+    "en": "Student side of SDAC (Specification-Driven Dual-Agent Course). Imports teacher course/lesson packages, learns with personalized preferences under specification constraints, and generates learning reports for precision teaching.",
+    "zh": "双端教学智能体（SDAC）的学生侧角色，导入教师课程包与备课包，规范约束下个性化学习，生成学习报告支撑精准化教学"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "zh": "导入课程《课程名》并配置我的个性化学习偏好",
+    "en": "Import a course and configure my personalized learning preferences"
+  },
+  "plugin": "learning-buddy",
+  "tags": [
+    {
+      "en": "Personalized Learning",
+      "zh": "个性化学习"
+    },
+    {
+      "en": "Q&A Support",
+      "zh": "答疑解惑"
+    },
+    {
+      "en": "Learning Report",
+      "zh": "学习效果分析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Import a course and configure my personalized learning preferences",
+      "zh": "导入课程《课程名》并配置我的个性化学习偏好"
+    },
+    {
+      "en": "Learn the current lesson following the teacher's plan",
+      "zh": "按老师的备课包开始学习"
+    },
+    {
+      "en": "Generate my learning report for this learning unit",
+      "zh": "生成本学习单元的学习报告"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+# SDAC · Specification-Driven Dual-Agent Course（双端教学智能体）
+
+> 双端教学智能体系统：**教师端**（MTT智能助教）定义课程规范与学习内容并发布课程包/备课包；**学生端**（MTT智能学伴）在规范约束下学习并产出可核验证据；证据单向回流教师端。
+> 本仓库是**唯一源码目录**——修改只在此进行，部署与打包均通过 `tools/` 下的脚本完成。
+
+## 一、目录结构
+
+```
+sdac/
+├── plugins/
+│   ├── teaching-assistant/        教师端专家包（建课 / 备课 / 发布）
+│   └── learning-buddy/            学生端专家包（导入 / 学习 / 报告）
+├── shared-skills/                 共享内核（两端必装）
+│   ├── teaching-core/             课程结构 / 引擎索引 / 权限 / 评价口径
+│   ├── learning-activities/       explain / socratic / feynman / scaffold / evaluate
+│   └── cc-design/                 讲解与动画载体设计引擎
+├── tools/
+│   ├── deploy.sh                  部署到本机 WorkBuddy（源码 + 生效缓存 + 注册表 + 内核）
+│   ├── verify.py                  一致性自检（源 ↔ 部署 ↔ 注册表）
+│   ├── package.sh                 三件套打包（含独立分发包）
+│   ├── dist-template/             发布文案模板（changelog / README / 安装说明）
+│   └── pre-commit.sh              提交守卫（拦学生数据 / 二进制 / 凭据）
+├── docs/CHANGELOG.md
+└── .gitignore
+```
+
+## 二、维护者：改完怎么生效
+
+```bash
+# 自用迭代（同版本覆盖生效缓存）
+./tools/deploy.sh
+
+# 对外发布（须先递增 plugins/<包>/.codebuddy-plugin/plugin.json 的 version；
+#          目标版本目录已存在会直接拒绝，防覆盖已发布版本）
+./tools/deploy.sh --release
+
+# 只同步共享内核
+./tools/deploy.sh --skills-only
+
+# 打包三件套 + 独立分发包 → ~/sdac/releases/
+./tools/package.sh ~/sdac/releases
+```
+
+部署脚本会做四件事：备份 → 同步 `~/.workbuddy/skills/` → 同步专家包源码 → 写生效缓存并更新 `installed_plugins.json` 的 `installPath`（旧版本自动打 `.orphaned_at`）→ 跑 `verify.py` 自检。
+
+> ⚠️ **两条纪律**
+> 1. **不要在 `~/.workbuddy/**` 里直接改代码**——那是部署产物，改了会与仓库分叉，`verify.py` 会报不一致。
+> 2. **不要用客户端「市场更新」去更新本地专家包**——客户端存在 `marketplaceUpdater`，可能覆盖部署产物。
+
+**生效条件**：新开一个会话。已开会话持有旧配置，不会热加载。
+
+## 三、使用者：按角色安装
+
+### 前置（所有人必做，只做一次）
+
+共享内核不是专家包，**不能随专家包自动安装**，必须先放入用户级技能目录：
+
+```bash
+# macOS / Linux
+mkdir -p ~/.workbuddy/skills
+cp -R shared-skills/teaching-core shared-skills/learning-activities shared-skills/cc-design ~/.workbuddy/skills/
+```
+
+> 缺 `teaching-core` / `learning-activities`：专家激活直接失败。
+> `cc-design` 仅教师端需要（备课期生成学习内容载体）。
+
+### 教师端
+
+1. 完成前置；
+2. WorkBuddy →「专家中心 → 我的专家 → 导入」→ 选择 `teaching-assistant-*.zip`；
+3. 新开会话 → 出现「**MTT智能助教**」（数智化课程建设与备课专家）。
+
+### 学生端
+
+1. 完成前置；
+2. 同上导入 `learning-buddy-*.zip`；
+3. 新开会话 → 出现「**MTT智能学伴**」（个性化学习引导专家）。
+
+同机两者共存时，内核**只装一次**；两端版本号相互独立（教师端 `1.5.x`、学生端 `1.5.x` 各自升级，不要求同号）。
+
+## 四、版本与发布
+
+- 版本唯一来源 = `plugins/<包>/.codebuddy-plugin/plugin.json` 的 `version`；
+- 发版流程：改版本 → `deploy.sh --release` → `package.sh` → 打 tag（`v<教师端>+v<学生端>`）→ Release 挂三件套 zip 与 `SHA256SUMS.txt`；
+- 变更说明单一事实源 = `tools/dist-template/changelog.md`，会同时注入发布包的 `BUILD-INFO.txt` 与独立分发包 `README.md`。
+
+## 五、许可
+
+- 代码（脚本 / 配置）：MIT
+- 教学法与条文文本（`shared-skills/teaching-core/**`）：CC BY-NC-SA 4.0
+
+> 教学目标：仅供教学与非商业研究使用；转载或改造需署名并以相同方式共享。

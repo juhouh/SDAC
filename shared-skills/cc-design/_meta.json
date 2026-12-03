@@ -1,0 +1,46 @@
+{
+  "name": "cc-design",
+  "version": "2.0.4",
+  "displayName": "CC Design · 呈现层增强",
+  "supersedes": "cc-design@1.0.0",
+  "replacedAt": "2026-11-09",
+  "baseline": {
+    "note": "本版由 cc-design 1.0.0 逐字复制后增量增强；原版已归档，可随时回滚",
+    "archivedAt": "archive/retired-skills/cc-design-v1-20261109-2200/",
+    "files": 74,
+    "skillMdLines": 154,
+    "skillMdSha256": "622404d6f2eb650204068c6705f5a158713741273b95d51665962fa567bfc4b3"
+  },
+  "artifacts": {
+    "skillMd": {
+      "lines": 156,
+      "sha256_16": "0cfc42827a057ca1"
+    },
+    "loadManifest": {
+      "lines": 571,
+      "sha256_16": "75b1376611868ad3"
+    },
+    "checkPresentation": {
+      "lines": 494,
+      "sha256_16": "de59e550614fb300"
+    },
+    "fixture": {
+      "lines": 165,
+      "sha256_16": "8d64f88fcf3a1636"
+    },
+    "textRolesZh": {
+      "lines": 144,
+      "sha256_16": "40348bec2a01e3d4"
+    },
+    "figureSelection": {
+      "lines": 178,
+      "sha256_16": "2cac88c07ab6606a"
+    },
+    "interactionBlueprints": {
+      "lines": 293,
+      "sha256_16": "fe1e66243a013360"
+    },
+    "totalFiles": 81
+  },
+  "notes": "teaching-assistant v1.5.60 起，SDAC 教师端加载本版本（原地升级，目录名与技能名仍为 cc-design，故下游引用零改动）。相对 1.0.0：新增 text-roles-zh / figure-selection / interaction-blueprints 三个 reference 并接进 taskTypes.knowledge-artifact 的 references（SDAC 唯一调用的 taskType）；SKILL.md 增 P4.6 与 Workflow Step 6 各一处；knowledge-artifact-spec.md 两处就地增强（A3 按钮降级、内容语义→必需图示类型）。v2.0.1 把可选自检 scripts/check_presentation.py 从 8 条判据扩到 15 条，空集判定由 PASS 改 SKIP，并修掉 P10 只认根元素导致合规写法误判、以及两处「自检说见脚本但脚本未判」的假指向（15/15 变异检出）。v2.0.1 同时删除了隔离期的 ROUTING ISOLATION 段、补 figure-selection §4.1 窄屏保字号写法。v2.0.2（2026-11-09）新增 `--carrier` 载体模式：**中性形态适配，不引入任何教学规则**——M1 文本角色改认 `data-role`（兼容 `data-text`）、M2 `P7 data-primary` 在载体形态下记 `N/A`（新增第四态，与 SKIP 区分：SKIP=本页无该对象，N/A=该类产物无此概念）、M3 输出 `mode=carrier` 与 SKIP 文案标记；**判据阈值 60/200/3/12px 两模式完全相同**。自检增 5 项载体模式断言（含「默认模式不认 data-role」反向证明适配真生效），合计 15/15 变异 + 5/5 载体断言。已知缺口已收口：v2.0.2 起这 15 条判据经 `--carrier` 接入 SDAC 的 prepare Step 9 第二轨（首版只上报、不阻断发布；阻断仍只由 carrier-lint 的 BLOCK 决定）。v2.0.3（2026-11-10）只改一处规范、不动代码：`figure-selection §4.1` 由「只防缩小」扩为**上下界都管**——补桌面 `.svgwrap{max-width}` 上限（实测 620 的 viewBox 在 1440 视口被放大 2.2 倍、图内 26.4px vs 正文 15px，而 P9 只查声明字号照样 PASS），并把自检项改为 390/1440 两档实测。`check_presentation.py` 与 15 条判据**零改动**（静态解析测不出渲染值，故不假装判过）；宿主侧另加静态代理判据。 v2.0.4（2026-11-10）只做一件事：修 `P5` 的**条文外隐藏契约**。原实现只认 `<figure data-x/data-y>`，而 `figure-selection §3` 只要求轴标签写在图内可读、从未要求挂 `data-*` ——于是按规范写出的合规 plot 被判 FAIL（假判负）。现改为：**显式声明优先**（声明了却缺「量 / 单位」仍判 FAIL，声明不被架空）、**未声明则回落读图内 `<text>`**（≥2 个含「量 / 单位」即视为轴标签在位）。自检增 3 项（回落正向 PASS、回落反向 FAIL、声明优先仍 FAIL），合计 15/15 变异 + 5/5 载体断言 + 3/3 回落断言。`figure-selection` 同步补两处口径：§3 写明 `data-x/y` 是可选加速器、§6 给出图注的**机器可读形态**（`图 N ｜ 对象：结论指向`，写在该图 `<figure>` 内的 `<figcaption>`）。"
+}

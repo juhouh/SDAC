@@ -1,0 +1,55 @@
+# 共享依赖 · 必装 · {{SYS_TAG}} · 安装说明
+
+> **本目录是公共依赖包（单文件）**：
+> `{{F_SK}}`
+>
+> **所有人必装，且必须先装**。它不产生专家，只提供内核与引擎。
+
+## 一、包含什么
+
+| Skill | 作用 | 谁用 |
+|:--|:--|:--|
+| `teaching-core` | 内核：课程结构（`course-schema`）/ 引擎索引 / 权限（`role-access`）/ 评价口径 | 教师端 + 学生端 |
+| `learning-activities` | 活动引擎：`explain` / `socratic` / `feynman` / `scaffold` / `evaluate` | 教师端 + 学生端 |
+| `cc-design` | 讲解/动画载体的设计引擎（current 2.0.4） | **仅教师端**（备课期生成载体） |
+
+## 二、安装步骤
+
+```bash
+unzip {{F_SK}}
+# 教师机（三个都装）
+cp -R shared-skills/teaching-core       ~/.workbuddy/skills/
+cp -R shared-skills/learning-activities ~/.workbuddy/skills/
+cp -R shared-skills/cc-design           ~/.workbuddy/skills/
+# 学生机（装前两个即可）
+```
+
+验证：
+
+```bash
+ls ~/.workbuddy/skills/teaching-core ~/.workbuddy/skills/learning-activities ~/.workbuddy/skills/cc-design
+```
+
+## 三、为什么必须"先装"
+
+专家包的 `agents/<角色>.md` 在 frontmatter 里声明了这些技能依赖。**专家激活时会按名加载**，缺任一个 → 激活失败或功能降级：
+
+| 缺失 | 后果 |
+|:--|:--|
+| `teaching-core` | 专家激活直接失败（找不到内核） |
+| `learning-activities` | 讲解 / 讨论 / 费曼 / 测验等活动引擎不可用 |
+| `cc-design`（教师机） | 备课期生成学习内容载体失败或样式异常 |
+
+## 四、版本
+
+- 共享依赖：随本批 `{{SYS_TAG}}` 构建（`{{STAMP}}`），**不带独立版本号**
+- `cc-design` 当前为 **2.0.4**
+- **单实例生效**：三个技能是两端共用的唯一副本，改一处两端同时变——所以**不要**在两台机器间拷来拷去不同批次的同名目录
+
+## 五、常见问题
+
+| 现象 | 原因 | 处理 |
+|:--|:--|:--|
+| 专家装好了但激活报错 | 共享依赖未装 | 按第 2 步安装 |
+| 装完仍报旧错 | 装到了项目目录而非用户级 | 必须落在 `~/.workbuddy/skills/` |
+| 两端行为不一致 | 混装了不同批次的共享依赖 | 统一用本批 `{{STAMP}}` 重装 |

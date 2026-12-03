@@ -1,0 +1,29 @@
+# 运行数据与课程资产（绝不入库）
+course/
+share/
+releases/
+
+# 发布产物
+*.zip
+*.lesson
+
+# Python 字节码
+__pycache__/
+*.pyc
+*.pyo
+
+# 系统与编辑器
+.DS_Store
+.orphaned_at
+.vscode/
+.idea/
+
+# 本地备份与演练
+.backup*/
+.rehearsal/
+*.bak-*
+
+# 凭据（如有）
+.env
+*.key
+*.pem

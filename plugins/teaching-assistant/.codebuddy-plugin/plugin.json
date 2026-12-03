@@ -1,0 +1,68 @@
+{
+  "name": "teaching-assistant",
+  "version": "1.5.79",
+  "description": "Teacher-side digital course architect: course initialization, lesson preparation, and publishing course/lesson packages built on the shared teaching core",
+  "author": {
+    "name": "WorkBuddy",
+    "email": ""
+  },
+  "agents": [
+    "./agents/teaching-assistant.md"
+  ],
+  "skills": [
+    "./skills/course-init",
+    "./skills/prepare",
+    "./skills/publish",
+    "./skills/content-carrier",
+    "./skills/content-build"
+  ],
+  "expertType": "agent",
+  "agentName": "teaching-assistant",
+  "displayName": {
+    "en": "Teaching Assistant",
+    "zh": "MTT智能助教"
+  },
+  "profession": {
+    "en": "Digital Course & Lesson Architect",
+    "zh": "数智化课程建设与备课专家"
+  },
+  "displayDescription": {
+    "en": "Teacher side of SDAC (Specification-Driven Dual-Agent Course). Creates digital courses, initializes teaching logic and knowledge base, prepares lessons and publishes course/lesson packages for precision teaching.",
+    "zh": "双端教学智能体（SDAC）的教师侧角色，创建数智化课程、初始化教学逻辑与知识库，备课并发布课程包与备课包"
+  },
+  "avatar": "avatars/expert.png",
+  "categoryId": "09-OperationsHR",
+  "defaultInitPrompt": {
+    "zh": "创建数智化课程《课程名》并完成课程初始化",
+    "en": "Create a digital course and complete course initialization"
+  },
+  "plugin": "teaching-assistant",
+  "tags": [
+    {
+      "en": "Digital Course Construction",
+      "zh": "数智化课程建设"
+    },
+    {
+      "en": "Digital Lesson Preparation",
+      "zh": "数智化备课"
+    },
+    {
+      "en": "Learning Outcome Analysis",
+      "zh": "学习效果分析"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Create a digital course and complete course initialization",
+      "zh": "创建数智化课程《课程名》并完成课程初始化"
+    },
+    {
+      "en": "Prepare a lesson for a specific learning unit",
+      "zh": "针对学习内容《XX》进行备课"
+    },
+    {
+      "en": "Publish the course package and lesson package",
+      "zh": "发布课程包和备课包"
+    }
+  ]
+}

@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{COURSE_NAME}}-教学管理工作台</title>
+<style>
+:root{
+  --pri:#2f6fd0; --pri-d:#1f57a8; --pri-l:#e8f0fc;
+  --ok:#1a9e6f; --ok-l:#e4f6ef;
+  --warn:#c98a12; --warn-l:#fdf3e0;
+  --err:#c0392b; --err-l:#fbeae8;
+  --tx:#1f2328; --tx2:#5b6470; --tx3:#8a939f;
+  --bg:#f4f6f9; --card:#ffffff; --bd:#e2e6ec; --bd2:#cfd6e0;
+  --r:10px; --r2:14px;
+  --sh:0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--tx); font-size:14px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:inherit}
+a{color:var(--pri);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.topbar{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20}
+.topbar-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:16px;font-weight:600;white-space:nowrap}
+.brand small{font-weight:400;color:var(--tx2);font-size:13px;margin-left:8px}
+.spacer{flex:1}
+.pkg-chip{display:flex;align-items:center;gap:8px;background:var(--pri-l);border:1px solid #c9ddf8;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;max-width:100%}
+.pkg-chip .lab{color:var(--pri-d);font-weight:500;white-space:nowrap}
+.pkg-chip .val{color:var(--tx2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-chip.empty{background:var(--bg);border-color:var(--bd);color:var(--tx3)}
+
+.btn{border:1px solid var(--bd2);background:var(--card);color:var(--tx);border-radius:8px;padding:5px 11px;line-height:1.5;transition:.12s}
+.btn:hover{background:#f7f9fc;border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d);border-color:var(--pri-d)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.gh{background:transparent;border-color:transparent;color:var(--pri);padding:3px 6px}
+.btn.gh:hover{background:var(--pri-l)}
+.btn.danger{color:var(--err);border-color:#eccac5}
+.btn.danger:hover{background:var(--err-l)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn .ic{margin-right:3px}
+
+.layout{max-width:1280px;margin:0 auto;padding:18px 20px 60px;display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  /* v1.3.0 修复：grid 子项默认 min-width:auto 会被长单元名撑破窄屏（左树曾达 702px） */
+  .layout>*{min-width:0}
+  .tree{position:static}
+  .card-h,.sec-h,.tree-h{flex-wrap:wrap}
+  .card-b.tight{overflow-x:auto}
+  .card-b.tight table{min-width:560px}
+}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);box-shadow:var(--sh)}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.card-h h2{margin:0;font-size:15px;font-weight:600}
+.card-b{padding:14px 16px}
+.card-b.tight{padding:0}
+
+.tree{position:sticky;top:76px}
+.tree-h{padding:12px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.tree-h span{font-size:13px;font-weight:600;color:var(--tx2);letter-spacing:.02em}
+.tree-root{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:600;border-bottom:1px solid var(--bd);background:#fafbfd}
+.nodes{list-style:none;margin:0;padding:6px}
+.node{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:.12s;border:1px solid transparent}
+.node:hover{background:#f4f7fc}
+.node.on{background:var(--pri-l);border-color:#c9ddf8}
+.node .dot{width:7px;height:7px;border-radius:50%;background:var(--bd2);margin-top:7px;flex:0 0 auto}
+.node .dot.done{background:var(--ok)}
+.node .dot.part{background:var(--warn)}
+.node .body{flex:1;min-width:0}
+.node .nm{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node .mt{font-size:12px;color:var(--tx3);display:flex;gap:6px;flex-wrap:wrap}
+.node .cnt{font-size:12px;color:var(--tx2);background:var(--bg);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.node .cnt.full{background:var(--ok-l);color:var(--ok)}
+.empty{padding:24px 16px;text-align:center;color:var(--tx3);font-size:13px}
+
+.bar{height:6px;background:#eef1f5;border-radius:999px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s}
+.bar.low i{background:var(--warn)}
+.bar.zero i{background:var(--bd2)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:var(--r);padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--tx2)}
+.kpi .v{font-size:19px;font-weight:600;margin-top:2px}
+.kpi .v.g{color:var(--ok)} .kpi .v.w{color:var(--warn)} .kpi .v.r{color:var(--err)}
+
+.linkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--pri-l);border:1px solid #c9ddf8;border-radius:var(--r);padding:10px 12px;margin-bottom:12px}
+.linkrow .t{font-weight:500;color:var(--pri-d);white-space:nowrap}
+.linkrow .u{color:var(--tx2);font-size:13px;flex:1;min-width:120px;word-break:break-all}
+.linkrow.none{background:var(--bg);border-color:var(--bd)}
+.linkrow.none .t{color:var(--tx3)}
+
+.sec{margin-top:16px}
+.sec-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600}
+.sec-h .tag{font-size:12px;font-weight:400;color:var(--tx2);background:var(--bg);border-radius:999px;padding:1px 8px}
+.sec-h .tag.ok{background:var(--ok-l);color:var(--ok)}
+.sec-h .tag.warn{background:var(--warn-l);color:var(--warn)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{font-size:12px;font-weight:600;color:var(--tx2);background:#fafbfd;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafbfd}
+td.acts{white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--tx2);white-space:nowrap}
+.pill.ok{background:var(--ok-l);color:var(--ok)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.pill.err{background:var(--err-l);color:var(--err)}
+.pill.pri{background:var(--pri-l);color:var(--pri-d)}
+.miss{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.miss .m{font-size:12px;background:var(--warn-l);color:var(--warn);border:1px solid #f0dcb4;border-radius:999px;padding:2px 9px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+.field input[type=text],.field input[type=password],.field textarea,.field select{
+  width:100%;padding:7px 10px;border:1px solid var(--bd2);border-radius:8px;background:#fff;outline:none;transition:.12s
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}
+.field textarea{min-height:90px;resize:vertical}
+.hint{font-size:12px;color:var(--tx3);margin-top:4px}
+.hint.warn{color:var(--warn)}
+.copybox{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;word-break:break-all;line-height:1.75;color:var(--tx)}
+.usestep{margin:6px 0 0 18px;padding:0;font-size:13px;line-height:1.95;color:var(--tx2)}
+.hint.err{color:var(--err)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){ .row2{grid-template-columns:1fr} }
+
+.notice{border-left:3px solid var(--pri);background:#fafbfd;border-radius:0 var(--r) var(--r) 0;padding:10px 12px;margin-bottom:10px}
+.notice:last-child{margin-bottom:0}
+.notice h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
+.notice .t{font-size:12px;color:var(--tx3);margin-left:auto;font-weight:400}
+.notice p{margin:0;color:var(--tx2);white-space:pre-wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);padding:0 16px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 12px;color:var(--tx2);border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--pri)}
+.tab.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:500}
+
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
+.mask[hidden]{display:none}
+.dlg{background:var(--card);border-radius:var(--r2);width:100%;max-width:440px;max-height:86vh;overflow:auto;box-shadow:0 12px 40px rgba(16,24,40,.2)}
+.dlg.wide{max-width:660px}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center}
+.dlg-h h3{margin:0;font-size:15px;font-weight:600}
+.dlg-h .x{margin-left:auto;border:0;background:transparent;font-size:18px;color:var(--tx3);padding:0 4px;line-height:1}
+.dlg-h .x:hover{color:var(--tx)}
+.dlg-b{padding:16px 18px}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:80;box-shadow:0 6px 20px rgba(16,24,40,.3);opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1}
+.toast.err{background:var(--err)}
+.toast.ok{background:var(--ok)}
+
+.gate{max-width:520px;margin:60px auto;text-align:center;padding:0 20px}
+.gate .card-b{padding:32px 24px}
+.gate h2{margin:0 0 8px;font-size:19px}
+.gate p{color:var(--tx2);margin:0 0 18px}
+.state{padding:52px 20px;text-align:center;color:var(--tx2)}
+.state .big{font-size:30px;margin-bottom:10px;color:var(--tx3)}
+.foot{max-width:1280px;margin:0 auto;padding:0 20px 40px;color:var(--tx3);font-size:12px;text-align:center}
+.robar{max-width:1280px;margin:14px auto 0;padding:10px 16px;background:var(--warn-l);border:1px solid #f0dcb4;border-left:3px solid var(--warn);border-radius:var(--r);color:#7a5a0e;font-size:13px;line-height:1.7}
+.robar.err{background:var(--err-l);border-color:#f0c4be;border-left-color:var(--err);color:#8f2b20}
+.robar.err b{color:#7d2118}
+
+/* ---- v1.3.0 学习报告总结分析 ---- */
+.sec-h .grow{flex:1}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg .btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.dg-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:0 0 14px}
+.dg-stat .it{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;text-align:center;min-width:0}
+.dg-stat .it .n{font-size:18px;font-weight:600;color:var(--pri-d);line-height:1.3}
+.dg-stat .it .k{font-size:12px;color:var(--tx2);margin-top:1px}
+.dg-warn{background:var(--warn-l);border:1px solid #f0dcb4;border-left:3px solid var(--warn);border-radius:8px;padding:8px 12px;color:#7a5a0e;font-size:13px;line-height:1.65;margin:0 0 12px}
+.dg-pre{width:100%;box-sizing:border-box;min-height:240px;max-height:44vh;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.72;white-space:pre;resize:vertical}
+.dg-meta{font-size:12px;color:var(--tx3);margin:6px 0 0}
+.dlg.xwide{max-width:820px}
+
+@media print{
+  .topbar,.tree,.no-print,.toast{display:none !important}
+  .layout{display:block;max-width:none;padding:0}
+  body{background:#fff;font-size:12px}
+  .card{box-shadow:none;border-color:#bbb;break-inside:avoid}
+  th,td{padding:5px 6px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="topbar-in">
+    <div class="brand">课程教学管理工作台<small id="tbCourse"></small></div>
+    <div id="tbPkg"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="btnNotice">教学公告<span class="pill pri" id="noticeCnt" style="margin-left:6px">0</span></button>
+    <span id="tbUser"></span>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="foot no-print" id="foot"></div>
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask" hidden><div class="dlg" id="dlg"></div></div>
+
+<script>
+/* ============================================================
+   课程教学管理工作台
+   形态：资料库托管页面（page）+ 6 张结构化表（database）
+   ============================================================ */
+
+/* ---------- 1. 六张表的 databaseId（建表返回，硬编码契约） ---------- */
+var DB = {
+  course: "{{TABLE_COURSE}}",   /* 课程信息 */
+  unit:   "{{TABLE_UNIT}}",     /* 学习单元 */
+  report: "{{TABLE_REPORT}}",   /* 学习报告 */
+  user:   "{{TABLE_USER}}",     /* 用户 */
+  apply:  "{{TABLE_APPLY}}",    /* 注册申请 */
+  notice: "{{TABLE_NOTICE}}"    /* 教学公告 */
+};
+/* 模板占位符由 course-init/scripts/build_workbench.py 注入（6 个表 ID 全部来自建表回执） */
+var VERSION = "{{WORKBENCH_VERSION}}";
+/* v1.3.0 起：学习报告总结分析（汇总报告链接 → 生成分析提示词 → 写入剪贴板） */
+
+/* ---------- 2. Mock 层：无 SDK 时用 localStorage 离线运行 ---------- */
+var Mock = (function(){
+  var KEY = "wb_console_mock_v1";
+  function hash(s){
+    var h = 5381, i;
+    for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "h" + h.toString(36);
+  }
+  function now(){
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function seed(){
+    return {
+      course: [], unit: [], report: [], user: [], apply: [], notice: []
+    };
+  }
+  function read(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return seed();
+      var d = JSON.parse(raw), s = seed(), k;
+      for (k in s) if (!d[k]) d[k] = [];
+      return d;
+    }catch(e){ return seed(); }
+  }
+  function write(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+  function mkid(){ return "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  var keyOf = function(id){
+    for (var k in DB) if (DB[k] === id) return k;
+    return null;
+  };
+
+  var api = {
+    hash: hash,
+    _now: now,
+    reset: function(){ try{ localStorage.removeItem(KEY); }catch(e){} },
+    /* 预填演示数据（仅本地预览用） */
+    demo: function(){
+      var d = read();
+      if (d.user.length) return;
+      d.user.push({ _id: mkid(), 用户名:"admin", 姓名:"教师", 学号:"", 密码:hash("Admin@2026"), 角色:"教师", 站务员:true, 注册时间:now(), 需改密码:true });
+      d.user.push({ _id: mkid(), 用户名:"小明白", 姓名:"王小明", 学号:"20260001", 密码:hash("123456"), 角色:"学生", 站务员:false, 注册时间:now(), 需改密码:false });
+      d.user.push({ _id: mkid(), 用户名:"糖糖", 姓名:"李糖", 学号:"20260002", 密码:hash("123456"), 角色:"学生", 站务员:false, 注册时间:now(), 需改密码:false });
+      d.course.push({ _id: mkid(), 课程名称:"Python 程序设计", 课程包链接:[{text:"课程包 demo v1.0.0", link:"https://www.workbuddy.cn/space/d/demo0"}], 课程包版本:"v1.0.0", 更新时间:now() });
+      d.unit.push({ _id: mkid(), 单元号:"LT1", 单元名称:"变量与分支", 周次:"第1-4周", 备课包链接:[{text:"备课包 v1.0.0", link:"https://www.workbuddy.cn/space/d/demo1"}], 备课包版本:"v1.0.0", 排序:1, 发布时间:now() });
+      d.unit.push({ _id: mkid(), 单元号:"LT2", 单元名称:"循环结构", 周次:"第5-8周", 备课包链接:[{text:"备课包 v1.1.0", link:"https://www.workbuddy.cn/space/d/demo2"}], 备课包版本:"v1.1.0", 排序:2, 发布时间:now() });
+      d.unit.push({ _id: mkid(), 单元号:"LT3", 单元名称:"函数与模块", 周次:"第9-12周", 备课包链接:[{text:"", link:""}], 备课包版本:"", 排序:3, 发布时间:"" });
+      d.notice.push({ _id: mkid(), 标题:"本周学习安排", 正文:"完成 LT2 循环结构的学习，并在学完后提交学习报告。", 置顶:true, 发布时间:now() });
+      write(d);
+    },
+    query: function(p){
+      var d = read(), k = keyOf(p.databaseId);
+      var rows = (k ? d[k] : []).slice();
+      return Promise.resolve({ results: rows, hasMore:false, nextCursor:"" });
+    },
+    addRecord: function(p){
+      var d = read(), k = keyOf(p.databaseId);
+      var rec = { _id: mkid() };
+      for (var f in p.properties) rec[f] = unwrap(p.properties[f]);
+      if (k) d[k].push(rec);
+      write(d);
+      return Promise.resolve({ id: rec._id });
+    },
+    updateRecord: function(p){
+      var d = read(), k = keyOf(p.databaseId);
+      if (k){
+        for (var i = 0; i < d[k].length; i++){
+          if (d[k][i]._id === p.recordId){
+            for (var f in p.properties) d[k][i][f] = unwrap(p.properties[f]);
+            break;
+          }
+        }
+        write(d);
+      }
+      return Promise.resolve({ id: p.recordId });
+    },
+    deleteRecord: function(p){
+      var d = read(), k = keyOf(p.databaseId);
+      if (k) d[k] = d[k].filter(function(r){ return r._id !== p.recordId; });
+      write(d);
+      return Promise.resolve({});
+    },
+    getUserInfo: function(){ return Promise.resolve(null); },
+    onUpdated: function(){}
+  };
+  function unwrap(v){
+    if (v && typeof v === "object"){
+      if ("text" in v) return v.text;
+      if ("url" in v) return [v.url];   /* 与线上 SDK 一致：url 读回是数组 */
+      if ("select" in v) return v.select;
+      if ("checkbox" in v) return v.checkbox;
+      if ("number" in v) return v.number;
+    }
+    return v;
+  }
+  return api;
+})();
+
+/* ---------- 3. 数据层：统一封装（Mock 与真实 SDK 同接口） ---------- */
+var LIVE = (typeof window !== "undefined" && window.__SMART_PAGE__ && window.__SMART_PAGE__.database) ? window.__SMART_PAGE__.database : null;
+var db = LIVE || Mock;
+var OFFLINE = !LIVE;
+
+function pageAll(databaseId, startCursor, acc, guard){
+  acc = acc || []; guard = guard || 0;
+  if (guard > 60) return Promise.resolve(acc);
+  return db.query({ databaseId: databaseId, pageSize: 100, startCursor: startCursor })
+    .then(function(r){
+      acc = acc.concat(r.results || []);
+      if (r.hasMore && r.nextCursor && r.nextCursor !== startCursor && (r.results || []).length){
+        return pageAll(databaseId, r.nextCursor, acc, guard + 1);
+      }
+      return acc;
+    });
+}
+var qCourse = function(){ return pageAll(DB.course); };
+var qUnit   = function(){ return pageAll(DB.unit); };
+var qReport = function(){ return pageAll(DB.report); };
+var qUser   = function(){ return pageAll(DB.user); };
+var qApply  = function(){ return pageAll(DB.apply); };
+var qNotice = function(){ return pageAll(DB.notice); };
+
+function recId(r){ return r._id || r.recordId || r.id || ""; }
+function guardP(promise){
+  /* 鉴权错误统一标记为只读，再把错误抛给各自的 catch 显示具体提示 */
+  return promise.catch(function(e){ if (typeof isAuthErr === "function" && isAuthErr(e)) markReadOnly(); throw e; });
+}
+function add(table, props){ return guardP(db.addRecord({ databaseId: DB[table], properties: props })); }
+function upd(table, id, props){ return guardP(db.updateRecord({ databaseId: DB[table], recordId: id, properties: props })); }
+function del(table, id){ return guardP(db.deleteRecord({ databaseId: DB[table], recordId: id })); }
+function T(v){ return { text: String(v == null ? "" : v) }; }
+function URLf(text, link){ return { url: { text: String(text || link || ""), link: String(link || "") } }; }
+function Sf(v){ return { select: String(v) }; }
+function Cf(v){ return { checkbox: !!v }; }
+function Nf(v){ return { number: Number(v) || 0 }; }
+
+/* ---------- 4. 会话（登录态） ---------- */
+var SESSION_KEY = "wb_console_session_v1";
+function saveSession(u){ try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ 用户名:u.用户名, 角色:u.角色, 学号:u.学号||"", 姓名:u.姓名||"", 站务员:!!u.站务员, _id:recId(u) })); }catch(e){} }
+function loadSession(){ try{ var s = localStorage.getItem(SESSION_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+
+/* ---------- 5. 内存 Store ---------- */
+var S = { course:null, units:[], reports:[], users:[], applies:[], notices:[], ready:false, me:null, unit:null, view:"unit", adminChecked:false, readOnly:false };
+
+/* ---------- 6. 工具 ---------- */
+function esc(s){
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function nowTxt(){
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+function hash(s){ return Mock.hash(String(s || "")); }
+function linkOf(v){
+  /* 线上 SDK 的 url 字段读回来是数组 [{text, link}]；Mock 写入的是对象 {text, link}。两种都兼容 */
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  if (Object.prototype.toString.call(v) === "[object Array]"){
+    for (var i = 0; i < v.length; i++){
+      var it = v[i] || {}, one = it.link || it.text || "";
+      if (one) return one;
+    }
+    return "";
+  }
+  return v.link || v.text || "";
+}
+function textOf(v){
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  if (Object.prototype.toString.call(v) === "[object Array]"){
+    for (var i = 0; i < v.length; i++){
+      var it = v[i] || {}, one = it.text || it.link || "";
+      if (one) return one;
+    }
+    return "";
+  }
+  return v.text || v.link || "";
+}
+var toastTimer = null;
+function toast(msg, kind){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast on" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = "toast"; }, 2200);
+}
+function copyText(txt, label, after){
+  var done = function(){
+    toast((label || "链接") + "已复制", "ok");
+    if (typeof after === "function") after();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("复制失败，请手动选中", "err"); }
+    document.body.removeChild(ta);
+  }
+}
+/* 复制「给学伴的指令」：按包类型构造话术，复制完成后弹窗说明怎么用 */
+function copyPkg(kind, link){
+  if (!link){ toast("暂无可复制的链接", "warn"); return; }
+  var isCourse = (kind === "course");
+  var txt = isCourse
+    ? "根据课程包（" + link + "）初始化数智课程"
+    : "根据备课包（" + link + "）开始学习";
+  copyText(txt, isCourse ? "课程包指令" : "备课包指令", function(){
+    showUseDialog(kind, txt);
+  });
+}
+function showUseDialog(kind, txt){
+  var isCourse = (kind === "course");
+  var pasteKey = (/Mac|iPhone|iPad/.test(navigator.platform || "")) ? "⌘V" : "Ctrl+V";
+  var body =
+    '<div class="sec"><h4 class="sec-h">已复制到剪贴板</h4>' +
+    '<div class="copybox mono">' + esc(txt) + '</div></div>' +
+    '<div class="sec"><h4 class="sec-h">怎么用</h4>' +
+    '<ol class="usestep">' +
+      '<li>打开 <b>WorkBuddy</b></li>' +
+      '<li>在对话框里<b>粘贴</b>上面这段内容（' + pasteKey + '）</li>' +
+      '<li>' + (isCourse
+        ? '学伴会据此<b>初始化数智课程</b>'
+        : '学伴会据此<b>开始基于该备课包的学习</b>') + '</li>' +
+    '</ol></div>' +
+    '<p class="hint">如粘贴后提示链接无权限，请让老师把该文件设为「链接可读」。</p>';
+  modal(isCourse ? "如何初始化数智课程" : "如何开始学习", body,
+        '<button class="btn pri" onclick="closeModal()">知道了</button>');
+}
+function openLink(u){ if (u) window.open(u, "_blank", "noopener"); }
+
+/* ============================================================
+   v1.3.0 · 学习报告总结分析
+   ------------------------------------------------------------
+   作用：汇总当前单元（或全部单元）已提交的学习报告链接，
+        生成一段分析提示词，与全部链接一并写入剪贴板；
+        由教师在 WorkBuddy 会话区粘贴，交会话侧读取报告并分析。
+   纪律：纯只读（不改任何表数据）；仅教师/助教可见；
+        报告用途 = 教学观察与反馈参考，不回流备课。
+   ============================================================ */
+var DIGEST = null;   /* { unitNo, scope, data } */
+
+function unitMeta(no){
+  for (var i = 0; i < S.units.length; i++){ if (S.units[i].单元号 === no) return S.units[i]; }
+  return null;
+}
+
+function digestCollect(unitNo, scope){
+  var all = (scope === "ALL");
+  var seen = {}, items = [], excluded = 0;
+  var submitted = {};   /* 有提交记录的学生（不论链接是否有效）——用于正确判定「未提交」 */
+
+  /* 去重口径：同一学生同一单元取最新一次提交（按提交时间倒序后首次命中） */
+  S.reports.slice()
+    .sort(function(a,b){ return String(b.提交时间||"").localeCompare(String(a.提交时间||"")); })
+    .forEach(function(r){
+      if (!all && r.单元号 !== unitNo) return;
+      var key = String(r.学号||"") + "|" + String(r.单元号||"");
+      if (seen[key]) return;
+      seen[key] = 1;
+      submitted[String(r.学号||"")] = 1;
+      var lk = linkOf(r.报告链接);
+      if (!lk){ excluded++; return; }
+      items.push({ 学号: r.学号||"", 姓名: r.姓名||"", 单元号: r.单元号||"", 链接: lk, 提交时间: r.提交时间||"" });
+    });
+
+  /* 按单元分组（单元号自然序） */
+  var groups = [], gmap = {};
+  items.forEach(function(it){
+    if (!gmap[it.单元号]){
+      var m = unitMeta(it.单元号);
+      gmap[it.单元号] = { 单元号: it.单元号, 名称: (m && m.单元名称) || "", 周次: (m && m.周次) || "", list: [] };
+      groups.push(gmap[it.单元号]);
+    }
+    gmap[it.单元号].list.push(it);
+  });
+  groups.sort(function(a,b){ return String(a.单元号).localeCompare(String(b.单元号), "zh", { numeric: true }); });
+
+  var sids = {}, students = 0;
+  items.forEach(function(it){ if (!sids[String(it.学号)]){ sids[String(it.学号)] = 1; students++; } });
+
+  /* 未提交 = 完全没有提交记录的学生（「已提交但链接为空」归入 excluded，不重复计入未提交） */
+  var missed = [];
+  S.users.forEach(function(x){
+    if (x.角色 !== "学生") return;
+    if (!submitted[String(x.学号)]) missed.push((x.姓名 || x.用户名 || "未命名") + "（" + (x.学号 || "无学号") + "）");
+  });
+
+  return {
+    scope: all ? "ALL" : "UNIT", unitNo: unitNo,
+    items: items, groups: groups, missed: missed,
+    stats: { reports: items.length, students: students, units: groups.length, excluded: excluded, missed: missed.length }
+  };
+}
+
+function buildDigestPrompt(d){
+  var course = (S.course && S.course.课程名称) || "本课程";
+  var m = unitMeta(d.unitNo);
+  var scopeTxt = (d.scope === "ALL")
+    ? "全部单元（共 " + d.stats.units + " 个有报告的单元）"
+    : (d.unitNo + " " + ((m && m.单元名称) || "") + (m && m.周次 ? "（" + m.周次 + "）" : ""));
+
+  var lines = [];
+  lines.push("你是《" + course + "》课程的教学分析助手。请读取我随后提供的学生个人学习报告链接，");
+  lines.push("逐份阅读其中的报告内容，并按下列要求输出一份教学观察用的总结分析。");
+  lines.push("");
+  lines.push("【课程与分析范围】");
+  lines.push("课程：" + course);
+  lines.push("分析范围：" + scopeTxt);
+  lines.push("报告份数：" + d.stats.reports + " 份 ｜ 覆盖学生：" + d.stats.students + " 名 ｜ 覆盖单元：" + d.stats.units + " 个");
+  lines.push("数据口径：来自课程教学管理工作台「学习报告」表，已按「每生每单元取最新一次提交」去重。");
+  lines.push("");
+  lines.push("【报告链接清单】");
+  d.groups.forEach(function(g){
+    lines.push("### " + g.单元号 + (g.名称 ? " " + g.名称 : "") + (g.周次 ? "（" + g.周次 + "）" : "") + "  · " + g.list.length + " 份");
+    g.list.forEach(function(it){
+      lines.push("- " + (it.学号 || "无学号") + " " + (it.姓名 || "") + " — " + it.链接);
+    });
+  });
+  lines.push("");
+  lines.push("【读取要求】");
+  lines.push("1. 逐条打开链接读取报告内容。打不开或无权限的条目：记录到「读取失败清单」后继续，不得中断、不得凭题目臆造内容。");
+  lines.push("2. 报告较多时按单元分批读取，完成一个单元再进入下一个单元。");
+  lines.push("3. 只分析实际读到的内容。");
+  lines.push("");
+  lines.push("【分析输出（五个部分）】");
+  lines.push("一、学习总体效果：整体完成度、整体掌握水平、达成较好的知识点。结论须附具体证据。");
+  lines.push("二、存在的主要问题：按类型归类（概念理解 / 操作实践 / 表达与规范 / 报告完整性），每类给出典型表现与出现范围。");
+  lines.push("三、共性问题：出现在多数学生或多数单元上的问题，须说明普遍性依据（涉及人数、涉及单元数）。");
+  lines.push("四、突出问题：个别但严重的问题（明显误解、关键知识点系统性偏差、报告缺失或敷衍），点名到学号 + 单元并说明严重性。");
+  lines.push("五、教学改进建议：针对上述问题给出可操作建议（补讲什么、练什么、何时补）。");
+  lines.push("");
+  lines.push("【证据与边界（硬性）】");
+  lines.push("- 每条结论后标注支撑证据（学号 / 单元 / 报告中的具体表述），不得泛泛而谈。");
+  lines.push("- 不得把「未提交报告」等同于「未学习」；未提交仅作背景说明，不进入效果评价。");
+  lines.push("- 本分析结论用于教师教学观察与给学生反馈参考；不用于调整备课包与教学设计，也不作为备课输入。");
+  lines.push("- 输出用 Markdown 分节 + 必要表格，篇幅以便于教师快速阅读为准。");
+  lines.push("");
+  lines.push("【附：数据完整性】");
+  lines.push("未提交报告（" + d.stats.missed + " 名）：" + (d.missed.length ? d.missed.join("、") : "无"));
+  lines.push("链接为空或无效被排除：" + d.stats.excluded + " 条");
+  lines.push("读取失败：请在分析开头逐条列出（无则写「无」）。");
+  return lines.join("\n");
+}
+
+function openDigest(unitNo, scope){
+  DIGEST = { unitNo: unitNo, scope: scope || "" };
+  renderDigest();
+}
+
+function switchDigest(scope){
+  if (!DIGEST) return;
+  DIGEST.scope = scope || "";
+  renderDigest();
+}
+
+function renderDigest(){
+  var d = digestCollect(DIGEST.unitNo, DIGEST.scope);
+  DIGEST.data = d;
+
+  if (!d.items.length){
+    modal("学习报告总结分析",
+      '<div class="empty">当前范围内没有可分析的已提交报告<br><span class="hint">（已提交但链接为空的条目会被排除：本次 ' + d.stats.excluded + ' 条）</span></div>',
+      '<button class="btn" onclick="closeModal()">关闭</button>');
+    return;
+  }
+
+  var txt = buildDigestPrompt(d);
+  var seg = '<div class="seg">' +
+    '<button class="btn sm' + (d.scope === "UNIT" ? ' on' : '') + '" onclick="switchDigest(\'\')">本单元</button>' +
+    '<button class="btn sm' + (d.scope === "ALL" ? ' on' : '') + '" onclick="switchDigest(\'ALL\')">全部单元</button>' +
+    '</div>';
+
+  var body =
+    '<div class="sec" style="margin-top:0"><h4 class="sec-h">分析范围<span class="grow"></span>' + seg + '</h4>' +
+    '<div class="dg-stat">' +
+      '<div class="it"><div class="n">' + d.stats.reports + '</div><div class="k">报告份数</div></div>' +
+      '<div class="it"><div class="n">' + d.stats.students + '</div><div class="k">覆盖学生</div></div>' +
+      '<div class="it"><div class="n">' + d.stats.units + '</div><div class="k">覆盖单元</div></div>' +
+      '<div class="it"><div class="n">' + d.stats.missed + '</div><div class="k">未提交</div></div>' +
+      '<div class="it"><div class="n">' + d.stats.excluded + '</div><div class="k">链接空已排除</div></div>' +
+    '</div>' +
+    (d.stats.reports > 60
+      ? '<div class="dg-warn"><b>报告较多（' + d.stats.reports + ' 份）</b>：一次粘贴大量链接可能导致读取耗时较长或部分失败。建议先选「本单元」逐单元分析，或让会话按单元分批读取。</div>'
+      : '') +
+    '</div>' +
+
+    '<div class="sec"><h4 class="sec-h">分析提示词（可直接编辑后再复制）</h4>' +
+    '<textarea class="dg-pre" id="dgText" spellcheck="false" aria-label="分析提示词全文">' + esc(txt) + '</textarea>' +
+    '<p class="dg-meta">共 ' + txt.length + ' 字符 · ' + d.stats.reports + ' 条链接 · 已按「每生每单元取最新提交」去重。切换范围会按新范围重新生成，编辑内容将被覆盖。</p>' +
+    '</div>' +
+
+    '<div class="dg-warn" style="margin-top:12px">剪贴板内容将包含学生姓名、学号与个人报告链接，<b>请勿转发给无关人员</b>。粘贴前请确认这些报告在资料库中已设为「链接可读」，否则会话读取会失败。</div>';
+
+  var foot = '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="doCopyDigest()">复制到剪贴板</button>';
+
+  modal("学习报告总结分析", body, foot, true);
+  document.getElementById("dlg").classList.add("xwide");
+}
+
+function doCopyDigest(){
+  var ta = document.getElementById("dgText");
+  var txt = ta ? ta.value : "";
+  if (!txt || !txt.trim()){ toast("提示词为空，无法复制", "warn"); return; }
+  var d = (DIGEST && DIGEST.data) || null;
+  copyText(txt, "分析提示词与报告清单", function(){ showDigestDialog(d); });
+}
+
+function showDigestDialog(d){
+  var pasteKey = (/Mac|iPhone|iPad/.test(navigator.platform || "")) ? "⌘V" : "Ctrl+V";
+  var s = (d && d.stats) || {};
+  var body =
+    '<div class="sec" style="margin-top:0"><h4 class="sec-h">已复制到剪贴板</h4>' +
+    '<div class="copybox">分析提示词 + ' + (s.reports || 0) + ' 条报告链接（覆盖 ' + (s.students || 0) + ' 名学生 · ' + (s.units || 0) + ' 个单元）</div></div>' +
+    '<div class="sec"><h4 class="sec-h">怎么用</h4>' +
+    '<ol class="usestep">' +
+      '<li>打开 <b>WorkBuddy</b>，进入本课程所在会话</li>' +
+      '<li>在对话框里<b>粘贴</b>（' + pasteKey + '）——内容较长，粘贴后确认整段都在</li>' +
+      '<li>发送后，WorkBuddy 会按清单<b>逐份读取报告</b>，并输出：学习总体效果 / 主要问题 / 共性问题 / 突出问题 / 改进建议</li>' +
+    '</ol></div>' +
+    '<div class="dg-warn">若出现「读取失败」：多为该报告未设为「链接可读」或已删除。请先在资料库确认权限，再重新执行本分析。</div>' +
+    '<p class="hint">分析结论用于教学观察与给学生反馈参考，不用于调整备课包与教学设计。</p>';
+  modal("如何生成学习报告总结分析", body,
+        '<button class="btn" onclick="showDigestAgain()">返回修改</button>' +
+        '<button class="btn pri" onclick="closeModal()">知道了</button>', true);
+}
+
+function showDigestAgain(){ if (DIGEST){ renderDigest(); } else { closeModal(); } }
+function isTeacher(){ return !!S.me && (S.me.角色 === "教师" || S.me.角色 === "助教"); }
+function isOwner(){ return !!S.me && S.me.角色 === "教师"; }
+
+var MODAL_LOCK = false;
+function modal(title, bodyHtml, footerHtml, wide, locked){
+  MODAL_LOCK = !!locked;
+  var dlg = document.getElementById("dlg");
+  dlg.className = "dlg" + (wide ? " wide" : "");
+  dlg.innerHTML =
+    '<div class="dlg-h"><h3>' + esc(title) + '</h3>' +
+    (locked ? '' : '<button class="x" onclick="closeModal()" aria-label="关闭">×</button>') + '</div>' +
+    '<div class="dlg-b">' + bodyHtml + '</div>' +
+    (footerHtml ? '<div class="dlg-f">' + footerHtml + '</div>' : "");
+  document.getElementById("mask").hidden = false;
+}
+function closeModal(){
+  if (MODAL_LOCK){ toast("请先完成当前操作", "warn"); return; }
+  document.getElementById("mask").hidden = true;
+  document.getElementById("dlg").innerHTML = "";
+}
+function confirmBox(title, text, onOk){
+  window.__confirmCb = onOk;
+  modal(title, '<p style="margin:0;color:var(--tx2)">' + esc(text) + '</p>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn pri" onclick="__doConfirm()">确定</button>');
+}
+function __doConfirm(){ var cb = window.__confirmCb; closeModal(); if (typeof cb === "function") cb(); }
+
+/* ---------- 6.5 资料库写权限守卫 ----------
+   【重要】不要用 db.getUserInfo() 预检登录态：它在未登录时会触发登录跳转，
+   把整个页面导航到登录页（实测会把本页面冲掉）。
+   这里改用保守策略：先允许写；写入返回鉴权错误（401 / not login）时，
+   由 add/upd/del 统一捕获并转只读，后续不再重试。 */
+function isAuthErr(e){
+  return /401|not login|unauthor/i.test(String(e && e.message || e));
+}
+function markReadOnly(){
+  if (S.readOnly) return;
+  S.readOnly = true;
+  renderAll();
+}
+function needWrite(what){
+  if (!S.readOnly) return true;
+  toast("当前无法写入资料库（未登录或权限不足），" + what + "未完成。请在已登录 WorkBuddy 的客户端中打开本页", "err");
+  return false;
+}
+function handleWriteErr(e, what){
+  if (isAuthErr(e)){
+    markReadOnly();
+    toast(what + "失败：当前未登录资料库。请在已登录 WorkBuddy 的客户端中打开本页", "err");
+  } else {
+    toast(what + "失败，请重试", "err");
+  }
+}
+
+/* ---------- 7. 装载 ---------- */
+function loadAll(){
+  return Promise.all([qCourse(), qUnit(), qReport(), qUser(), qApply(), qNotice()])
+    .then(function(res){
+      S.course = res[0][0] || null;
+      S.units  = res[1].slice().sort(function(a,b){
+        var x = Number(a.排序) || 0, y = Number(b.排序) || 0;
+        if (x !== y) return x - y;
+        return String(a.单元号||"").localeCompare(String(b.单元号||""));
+      });
+      S.reports = res[2];
+      S.users   = res[3];
+      S.applies = res[4];
+      S.notices = res[5].slice().sort(function(a,b){
+        if (!!b.置顶 !== !!a.置顶) return (b.置顶?1:0) - (a.置顶?1:0);
+        return String(b.发布时间||"").localeCompare(String(a.发布时间||""));
+      });
+      S.ready = true;
+      var ses = loadSession();
+      if (ses){
+        var hit = null;
+        for (var i = 0; i < S.users.length; i++){
+          if (S.users[i].用户名 === ses.用户名) { hit = S.users[i]; break; }
+        }
+        S.me = hit ? Object.assign({}, hit, { _id: recId(hit) }) : null;
+        if (!S.me) clearSession();
+      }
+      /* 用户表为空时补建 admin（正常由 Agent 预置，此处仅兜底） */
+      if (!S.users.length && !S.adminChecked){
+          S.adminChecked = true;
+          add("user", {
+            "用户名": T("admin"), "姓名": T("教师"), "学号": T(""),
+            "密码": T("h1tpyybc"), "角色": Sf("教师"), "站务员": Cf(true),
+            "注册时间": T(nowTxt()), "需改密码": Cf(true)
+        }).then(function(){ return loadAll(); });
+        return;
+      }
+      if (S.units.length && !S.unit) S.unit = S.units[0];
+      renderAll();
+      if (S.me && S.me.需改密码 && !MODAL_LOCK && !S.readOnly) openChangePw(true);
+    })
+    .catch(function(e){
+      document.getElementById("app").innerHTML =
+        '<div class="state"><div class="big">—</div><p>数据装载失败</p><p class="hint">' + esc(e && e.message ? e.message : String(e)) + '</p></div>';
+    });
+}
+
+/* ---------- 8. 渲染：顶栏 ---------- */
+function renderTop(){
+  var c = S.course || {};
+  document.getElementById("tbCourse").textContent = c.课程名称 ? "· " + c.课程名称 : "";
+  var lk = linkOf(c.课程包链接), vt = textOf(c.课程包链接);
+  var box = document.getElementById("tbPkg");
+  if (!S.me){
+    /* v1.2.0：未登录一律不展示课程包链接 —— 链接即凭证，须经审核登录后才可见 */
+    box.innerHTML = '<div class="pkg-chip empty"><span class="lab">课程包</span><span class="val">登录后可见</span></div>';
+  } else if (lk){
+    box.innerHTML =
+      '<div class="pkg-chip"><span class="lab">课程包</span>' +
+      '<span class="val" title="' + esc(lk) + '">' + esc(c.课程包版本 || vt || "已发布") + '</span>' +
+      '<button class="btn sm" onclick="copyPkg(\'course\',' + JSON.stringify(lk).replace(/"/g,"&quot;") + ')">复制</button>' +
+      '<button class="btn sm pri" onclick="openLink(' + JSON.stringify(lk).replace(/"/g,"&quot;") + ')">打开</button></div>';
+  } else {
+    box.innerHTML = '<div class="pkg-chip empty"><span class="lab">课程包</span><span class="val">尚未发布</span></div>';
+  }
+  var n = S.notices.length;
+  document.getElementById("noticeCnt").textContent = String(n);
+  var u = document.getElementById("tbUser");
+  if (S.me){
+    u.innerHTML = '<span style="color:var(--tx2);font-size:13px;margin-right:8px">' + esc(S.me.姓名 || S.me.用户名) +
+      ' <span class="pill' + (isTeacher() ? ' pri' : '') + '">' + esc(S.me.角色) + '</span></span>' +
+      (isTeacher() ? '<button class="btn sm" onclick="openAdmin()">管理</button> ' : '') +
+      '<button class="btn sm" onclick="openChangePw(false)">修改密码</button> ' +
+      '<button class="btn sm" onclick="doLogout()">退出</button>';
+  } else {
+    u.innerHTML = '<button class="btn sm" onclick="openLogin()">登录</button> ' +
+      '<button class="btn sm pri" onclick="openRegister()">注册</button>';
+  }
+  document.getElementById("foot").textContent = "SDAC · 双端教学智能体 ｜ 课程教学管理工作台 " + VERSION + (OFFLINE ? " · 本地预览模式（数据存于本机浏览器）" : "") + " ｜ 数据源 " + (OFFLINE ? "OFFLINE" : "LIVE") + " ｜ SDK " + ((typeof window !== "undefined" && window.__SMART_PAGE__) ? "已注入" : "未注入");
+}
+
+/* ---------- 9. 渲染：主区 ---------- */
+function unitProgress(u){
+  var total = S.users.filter(function(x){ return x.角色 === "学生"; }).length;
+  var got = S.reports.filter(function(r){ return r.单元号 === u.单元号 && String(r.报告链接 ? linkOf(r.报告链接) : ""); });
+  var sids = {}, cnt = 0;
+  got.forEach(function(r){ if (!sids[r.学号]) { sids[r.学号] = 1; cnt++; } });
+  return { total: total, got: cnt, pct: total ? Math.round(cnt / total * 100) : 0 };
+}
+function reportsOf(unitNo){
+  var out = [], seen = {};
+  S.reports.slice().sort(function(a,b){ return String(b.提交时间||"").localeCompare(String(a.提交时间||"")); })
+    .forEach(function(r){
+      if (r.单元号 !== unitNo) return;
+      if (seen[r.学号]) return;
+      seen[r.学号] = 1;
+      out.push(r);
+    });
+  return out;
+}
+function renderTree(){
+  if (!S.units.length){
+    return '<div class="card tree"><div class="tree-h"><span>学习单元</span></div>' +
+      '<div class="empty">暂无学习单元' + (isOwner() ? '<br>可在「管理 → 学习单元」中添加' : '') + '</div></div>';
+  }
+  var items = S.units.map(function(u){
+    var p = unitProgress(u);
+    var cls = p.total === 0 ? "" : (p.got >= p.total ? "done" : (p.got > 0 ? "part" : ""));
+    var on = S.unit && S.unit.单元号 === u.单元号 ? " on" : "";
+    var cnt = isTeacher() ? '<span class="cnt' + (p.total && p.got >= p.total ? ' full' : '') + '">' + p.got + "/" + p.total + "</span>" : "";
+    return '<li><div class="node' + on + '" onclick="pickUnit(\'' + esc(u.单元号) + '\')">' +
+      '<span class="dot ' + cls + '"></span>' +
+      '<span class="body"><span class="nm">' + esc(u.单元号 + " " + (u.单元名称 || "")) + '</span>' +
+      '<span class="mt">' + (u.周次 ? esc(u.周次) : "周次未定") + (u.备课包链接 && linkOf(u.备课包链接) ? "" : " · 待发布") + '</span></span>' +
+      cnt + '</div></li>';
+  }).join("");
+  return '<div class="card tree"><div class="tree-h"><span>学习单元</span>' +
+    (isOwner() ? '<button class="btn gh sm" title="新增 / 编辑 / 删除学习单元" onclick="openUnitAdmin()">管理单元</button>' : '') +
+    '</div><div class="tree-root">' + esc((S.course && S.course.课程名称) || "本课程") + '</div>' +
+    '<ul class="nodes">' + items + '</ul></div>';
+}
+function renderUnitLink(u){
+  var lk = u && unitLink(u);
+  if (!lk){
+    return '<div class="linkrow none"><span class="t">备课包</span><span class="u">尚未发布</span>' +
+      (isOwner() ? '<button class="btn sm" onclick="openUnitEdit(\'' + esc(u ? u.单元号 : "") + '\')">去填写</button>' : '') +
+      '</div>';
+  }
+  return '<div class="linkrow"><span class="t">备课包</span><span class="u">' + esc(lk) + '</span>' +
+    '<button class="btn sm" onclick="copyPkg(\'lesson\',' + JSON.stringify(lk).replace(/"/g,"&quot;") + ')">复制</button>' +
+    '<button class="btn sm pri" onclick="openLink(' + JSON.stringify(lk).replace(/"/g,"&quot;") + ')">打开</button>' +
+    (isOwner() ? '<button class="btn sm" onclick="openUnitEdit(\'' + esc(u.单元号) + '\')">编辑</button>' : '') +
+    '</div>';
+}
+function unitLink(u){
+  if (!u) return "";
+  var v = u.备课包链接;
+  var l = linkOf(v);
+  if (l) return l;
+  return "";
+}
+function renderTeacherUnit(u){
+  var p = unitProgress(u);
+  var rows = reportsOf(u.单元号);
+  var submitted = {}, html, missed = [];
+  rows.forEach(function(r){ submitted[r.学号] = 1; });
+  S.users.forEach(function(x){
+    if (x.角色 === "学生" && !submitted[x.学号]) missed.push(x.姓名 || x.用户名);
+  });
+  var barCls = p.total === 0 ? "zero" : (p.pct >= 100 ? "" : (p.pct === 0 ? "zero" : "low"));
+  html = '<div class="card"><div class="card-h"><h2>' + esc(u.单元号 + " " + (u.单元名称 || "")) + '</h2>' +
+    '<span class="pill">' + esc(u.周次 || "周次未定") + '</span>' +
+    '<span class="spacer"></span>' +
+    '<span class="hint">' + (u.备课包版本 ? esc(u.备课包版本) : "未发布") + '</span></div><div class="card-b">';
+  html += renderUnitLink(u);
+  html += '<div class="sec"><h3 class="sec-h">学生提交的学习报告 ' +
+    '<span class="tag' + (p.total && p.got >= p.total ? ' ok' : (p.got ? ' warn' : '')) + '">已交 ' + p.got + " / " + p.total + '</span>' +
+    '<span class="grow"></span>' +
+    (isTeacher()
+      ? '<button class="btn sm no-print"' + (rows.length
+          ? ' onclick="openDigest(\'' + esc(u.单元号) + '\',\'\')"'
+          : ' disabled title="本单元尚无学生提交学习报告"') + '>学习报告总结分析</button>'
+      : '') +
+    '</h3>';
+  html += '<div class="bar ' + barCls + '"><i style="width:' + p.pct + '%"></i></div>';
+  if (!rows.length){
+    html += '<div class="empty">本单元还没有学生提交学习报告</div>';
+  } else {
+    html += '<div class="card-b tight" style="margin-top:10px"><table><thead><tr>' +
+      '<th>学号</th><th>姓名</th><th>报告链接</th><th>提交时间</th><th>状态</th><th class="no-print">操作</th>' +
+      '</tr></thead><tbody>';
+    rows.forEach(function(r){
+      var lk = linkOf(r.报告链接);
+      var st = r.查看状态 === "已查看" ? '<span class="pill ok">已查看</span>' : '<span class="pill warn">未查看</span>';
+      html += '<tr><td class="mono">' + esc(r.学号 || "") + '</td><td>' + esc(r.姓名 || "") + '</td>' +
+        '<td class="mono" style="max-width:260px;word-break:break-all">' + esc(lk || "—") + '</td>' +
+        '<td style="white-space:nowrap">' + esc(r.提交时间 || "") + '</td>' +
+        '<td>' + st + '</td>' +
+        '<td class="acts no-print">' +
+        (lk ? '<button class="btn gh sm" onclick="openLink(' + JSON.stringify(lk).replace(/"/g,"&quot;") + ')">读取报告</button>' +
+              '<button class="btn gh sm" onclick="copyText(' + JSON.stringify(lk).replace(/"/g,"&quot;") + ',\'报告链接\')">复制</button>' : '') +
+        '<button class="btn gh sm" onclick="toggleViewed(' + JSON.stringify(recId(r)).replace(/"/g,"&quot;") + ')">' + (r.查看状态 === "已查看" ? "标记未查看" : "标记已查看") + '</button>' +
+        '<button class="btn gh sm" onclick="openComment(\'' + esc(recId(r)) + '\')">评语</button>' +
+        '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  if (missed.length){
+    html += '<div class="sec"><h4 class="sec-h">未提交（' + missed.length + ' 人）</h4>' +
+      '<div class="miss">' + missed.map(function(n){ return '<span class="m">' + esc(n) + '</span>'; }).join("") + '</div></div>';
+  }
+  html += '</div></div></div>';
+  return html;
+}
+function renderStudentUnit(u){
+  var lk = unitLink(u);
+  var mine = S.reports.filter(function(r){ return r.单元号 === u.单元号 && String(r.学号) === String(S.me.学号); })
+    .sort(function(a,b){ return String(b.提交时间||"").localeCompare(String(a.提交时间||"")); });
+  var latest = mine[0] || null;
+  var html = '<div class="card"><div class="card-h"><h2>' + esc(u.单元号 + " " + (u.单元名称 || "")) + '</h2>' +
+    '<span class="pill">' + esc(u.周次 || "周次未定") + '</span></div><div class="card-b">';
+  html += renderUnitLink(u);
+  html += '<div class="sec"><h3 class="sec-h">我的学习报告</h3>';
+  if (latest && linkOf(latest.报告链接)){
+    html += '<div class="notice" style="border-left-color:var(--ok);background:var(--ok-l)">' +
+      '<h4>已提交 <span class="pill ok">' + esc(latest.提交时间 || "") + '</span></h4>' +
+      '<p class="mono" style="word-break:break-all">' + esc(linkOf(latest.报告链接)) + '</p></div>';
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn" onclick="openLink(' + JSON.stringify(linkOf(latest.报告链接)).replace(/"/g,"&quot;") + ')">查看我的报告</button>' +
+      '<button class="btn" onclick="copyText(' + JSON.stringify(linkOf(latest.报告链接)).replace(/"/g,"&quot;") + ',\'报告链接\')">复制链接</button>' +
+      '<button class="btn" onclick="showSubmitForm(\'' + esc(u.单元号) + '\')">重新提交</button></div>';
+  } else {
+    html += '<p class="hint">学完本单元后，把学习报告上传到你的资料库，再把链接填进来提交。</p>' +
+      '<button class="btn pri" onclick="showSubmitForm(\'' + esc(u.单元号) + '\')">提交学习报告</button>';
+  }
+  html += '</div>';
+  if (mine.length > 1){
+    html += '<div class="sec"><h4 class="sec-h">历史提交 <span class="tag">' + mine.length + ' 次</span></h4>' +
+      '<div class="card-b tight"><table><thead><tr><th>提交时间</th><th>报告链接</th></tr></thead><tbody>' +
+      mine.map(function(r){
+        var l = linkOf(r.报告链接);
+        return '<tr><td style="white-space:nowrap">' + esc(r.提交时间 || "") + '</td>' +
+          '<td class="mono" style="word-break:break-all">' + esc(l) + '</td></tr>';
+      }).join("") + '</tbody></table></div></div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+function showSubmitForm(unitNo){
+  var cur = S.reports.filter(function(r){ return r.单元号 === unitNo && String(r.学号) === String(S.me.学号); })
+    .sort(function(a,b){ return String(b.提交时间||"").localeCompare(String(a.提交时间||"")); })[0];
+  var body =
+    '<div class="field"><label>学习单元</label><input type="text" value="' + esc(unitNo) + '" readonly style="background:#f7f9fc"></div>' +
+    '<div class="field"><label>学习报告链接</label>' +
+    '<input type="text" id="fReportLink" placeholder="https://…" value="' + esc(cur ? linkOf(cur.报告链接) : "") + '">' +
+    '<div class="hint warn">提交前请确认：在资料库里把这份报告设为「链接可读」，否则老师打开会没有权限。</div></div>' +
+    '<p class="hint">重复提交会保留历史记录，老师看到的是最新一次。</p>';
+  var foot = '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="submitReport(\'' + esc(unitNo) + '\')">提交</button>';
+  modal("提交学习报告 · " + unitNo, body, foot);
+}
+function submitReport(unitNo){
+  if (!needWrite("提交学习报告")) return;
+  var el = document.getElementById("fReportLink");
+  var link = (el && el.value || "").trim();
+  if (!link){ toast("请填写学习报告链接", "warn"); return; }
+  if (!/^https?:\/\//i.test(link)){ toast("链接需要以 http:// 或 https:// 开头", "warn"); return; }
+  var unit = S.units.filter(function(x){ return x.单元号 === unitNo; })[0] || {};
+  closeModal();
+  add("report", {
+    "学号": T(S.me.学号 || ""),
+    "姓名": T(S.me.姓名 || S.me.用户名 || ""),
+    "单元号": T(unitNo),
+    "报告链接": URLf(unit.单元名称 || unitNo, link),
+    "提交时间": T(nowTxt()),
+    "查看状态": Sf("未查看"),
+    "教师评语": T("")
+  }).then(function(){
+    toast("提交成功，老师已能收到", "ok");
+    return loadAll();
+  }).catch(function(e){ toast("提交失败：" + (e && e.message ? e.message : "请重试"), "err"); });
+}
+function toggleViewed(id){
+  if (!needWrite("更新查看状态")) return;
+  var r = null;
+  S.reports.forEach(function(x){ if (recId(x) === id) r = x; });
+  if (!r) return;
+  var next = r.查看状态 === "已查看" ? "未查看" : "已查看";
+  upd("report", id, { "查看状态": Sf(next) }).then(loadAll);
+}
+function openComment(id){
+  var r = null;
+  S.reports.forEach(function(x){ if (recId(x) === id) r = x; });
+  if (!r) return;
+  var body = '<div class="field"><label>给 ' + esc(r.姓名 || r.学号) + ' 的评语</label>' +
+    '<textarea id="fComment" placeholder="例如：循环嵌套的思路对了，注意边界条件">' + esc(r.教师评语 || "") + '</textarea>' +
+    '<div class="hint">评语只作反馈，不计入成绩。</div></div>';
+  modal("教师评语", body,
+    '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="saveComment(' + JSON.stringify(id).replace(/"/g,"&quot;") + ')">保存</button>');
+}
+function saveComment(id){
+  if (!needWrite("保存评语")) return;
+  var v = (document.getElementById("fComment").value || "").trim();
+  upd("report", id, { "教师评语": T(v) }).then(function(){ closeModal(); toast("已保存", "ok"); loadAll(); });
+}
+
+/* ---------- 10. 认证 ---------- */
+function openLogin(){
+  modal("登录",
+    '<div class="field"><label>用户名</label><input type="text" id="fLoginUser" autocomplete="username"></div>' +
+    '<div class="field"><label>密码</label><input type="password" id="fLoginPw" autocomplete="current-password"></div>' +
+    '<p class="hint">学生还没有账号？点「注册」，等老师审核通过后即可登录。</p>',
+    '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="doLogin()">登录</button>');
+}
+function doLogin(){
+  var u = (document.getElementById("fLoginUser").value || "").trim();
+  var p = document.getElementById("fLoginPw").value || "";
+  if (!u || !p){ toast("请填写用户名与密码", "warn"); return; }
+  var hit = null;
+  S.users.forEach(function(x){ if (x.用户名 === u) hit = x; });
+  if (!hit){ toast("账号不存在，或尚未通过审核", "err"); return; }
+  if (String(hit.密码) !== hash(p) && String(hit.密码) !== p){ toast("密码不正确", "err"); return; }
+  saveSession(hit);
+  S.me = Object.assign({}, hit, { _id: recId(hit) });
+  S.unit = null;            /* 切换账号后回到第一个单元，避免停留在上一账号所选单元 */
+  S.view = "unit";
+  closeModal();
+  renderAll();
+  if (hit.需改密码){        /* 使用初始密码的账号：强制先改密码 */
+    toast("首次登录，请先修改初始密码", "warn");
+    openChangePw(true);
+    return;
+  }
+  toast("欢迎回来，" + (hit.姓名 || hit.用户名), "ok");
+}
+/* 修改密码；force = 首次登录强制修改，不可关闭 */
+function openChangePw(force){
+  var body =
+    '<div class="field"><label>原密码</label><input type="password" id="fPw0" autocomplete="current-password"></div>' +
+    '<div class="field"><label>新密码</label><input type="password" id="fPw1" placeholder="至少 6 位" autocomplete="new-password">' +
+    '<div class="hint">建议字母加数字组合，不要与其他站点重复。</div></div>' +
+    '<div class="field"><label>确认新密码</label><input type="password" id="fPw2" autocomplete="new-password"></div>' +
+    (force ? '<p class="hint warn">当前使用的是初始密码，必须修改后才能使用工作台。</p>' : '');
+  var foot = (force ? '' : '<button class="btn" onclick="closeModal()">取消</button>') +
+    '<button class="btn pri" onclick="savePw(' + (force ? 'true' : 'false') + ')">' + (force ? '修改并进入' : '保存') + '</button>';
+  modal(force ? "首次登录 · 请修改初始密码" : "修改密码", body, foot, false, force);
+}
+function savePw(force){
+  if (!needWrite("修改密码")) return;
+  var o  = document.getElementById("fPw0").value || "";
+  var p1 = document.getElementById("fPw1").value || "";
+  var p2 = document.getElementById("fPw2").value || "";
+  if (String(S.me.密码) !== hash(o) && String(S.me.密码) !== o){ toast("原密码不正确", "err"); return; }
+  if (p1.length < 6){ toast("新密码至少 6 位", "warn"); return; }
+  if (p1 !== p2){ toast("两次输入的新密码不一致", "warn"); return; }
+  if (p1 === o){ toast("新密码不能与原密码相同", "warn"); return; }
+  var nh = hash(p1);
+  upd("user", recId(S.me), { "密码": T(nh), "需改密码": Cf(false) }).then(function(){
+    S.me.密码 = nh;
+    S.me.需改密码 = false;
+    try{
+      var ses = loadSession() || {};
+      ses.密码 = nh; ses.需改密码 = false;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(ses));
+    }catch(e){}
+    MODAL_LOCK = false;
+    closeModal();
+    toast(force ? "密码已修改，欢迎使用" : "密码已修改", "ok");
+    return loadAll();
+  }).catch(function(){ toast("保存失败，请重试", "err"); });
+}
+function doLogout(){
+  clearSession(); S.me = null; S.view = "unit"; S.unit = null;
+  toast("已退出登录");
+  renderAll();
+}
+function openRegister(){
+  modal("学生注册申请",
+    '<div class="row2"><div class="field"><label>用户名</label><input type="text" id="fRegUser" placeholder="登录用，如 xiaoming"></div>' +
+    '<div class="field"><label>姓名</label><input type="text" id="fRegName" placeholder="真实姓名"></div></div>' +
+    '<div class="row2"><div class="field"><label>学号</label><input type="text" id="fRegSid" placeholder="如 20260001"></div>' +
+    '<div class="field"><label>班级</label><input type="text" id="fRegClass" placeholder="如 人工智能学院202601班"></div></div>' +
+    '<div class="row2"><div class="field"><label>密码</label><input type="password" id="fRegPw" placeholder="至少 6 位"></div>' +
+    '<div class="field"><label>确认密码</label><input type="password" id="fRegPw2"></div></div>' +
+    '<div class="hint">仅供选课学生注册；提交后需要审核，审核通过后即可登录。</div>',
+    '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="doRegister()">提交申请</button>');
+}
+function doRegister(){
+  if (!needWrite("提交注册申请")) return;
+  var u = (document.getElementById("fRegUser").value || "").trim();
+  var nm = (document.getElementById("fRegName").value || "").trim();
+  var sid = (document.getElementById("fRegSid").value || "").trim();
+  var cls = (document.getElementById("fRegClass").value || "").trim();
+  var p1 = document.getElementById("fRegPw").value || "";
+  var p2 = document.getElementById("fRegPw2").value || "";
+  if (u.length < 2){ toast("用户名至少 2 个字符", "warn"); return; }
+  if (!nm){ toast("请填写姓名", "warn"); return; }
+  if (!sid){ toast("请填写学号", "warn"); return; }
+  if (p1.length < 6){ toast("密码至少 6 位", "warn"); return; }
+  if (p1 !== p2){ toast("两次输入的密码不一致", "warn"); return; }
+  var dup = false;
+  S.users.forEach(function(x){ if (x.用户名 === u) dup = true; });
+  S.applies.forEach(function(x){ if (x.用户名 === u && x.状态 === "待审核") dup = true; });
+  if (dup){ toast("该用户名已被使用或正在审核中", "warn"); return; }
+  /* 注册申请一律为学生账号；教师账号 = 预置的 admin（无需注册） */
+  add("apply", {
+    "用户名": T(u), "姓名": T(nm), "学号": T(sid), "班级": T(cls),
+    "密码": T(hash(p1)), "状态": Sf("待审核"), "申请时间": T(nowTxt())
+  }).then(function(){
+    closeModal();
+    toast("申请已提交，请等待老师审核", "ok");
+    return loadAll();
+  }).catch(function(){ toast("提交失败，请重试", "err"); });
+}
+
+/* ---------- 11. 管理面板 ---------- */
+function openAdmin(){
+  if (!isTeacher()) return;
+  S.view = "admin";
+  renderAll();
+  adminTab("apply");
+}
+function adminTab(t){
+  window.__adminTab = t;
+  renderAll();
+}
+function renderAdmin(){
+  var t = window.__adminTab || "apply";
+  var pending = S.applies.filter(function(a){ return a.状态 === "待审核"; });
+  var tabs = [["apply", "注册审核", pending.length], ["unit", "学习单元", S.units.length],
+              ["notice", "教学公告", S.notices.length], ["members", "成员", S.users.length],
+              ["data", "数据导出", 0]];
+  var html = '<div class="card"><div class="tabs no-print">' + tabs.map(function(x){
+    return '<button class="tab' + (t === x[0] ? " on" : "") + '" onclick="adminTab(\'' + x[0] + '\')">' +
+      esc(x[1]) + (x[2] ? ' <span class="pill">' + x[2] + '</span>' : '') + '</button>';
+  }).join("") + '<span class="spacer"></span><button class="tab" onclick="backToUnits()">返回单元</button></div>';
+  html += '<div class="card-b">' + ({
+    "apply": renderApplyAdmin(pending),
+    "unit": renderUnitAdmin(),
+    "notice": renderNoticeAdmin(),
+    "members": renderMembersAdmin(),
+    "data": renderDataAdmin()
+  }[t] || "") + '</div></div>';
+  return html;
+}
+function backToUnits(){ S.view = "unit"; renderAll(); }
+/* 左树「管理单元」：直接进入管理面板的学习单元页 */
+function openUnitAdmin(){
+  if (!isTeacher()) return;
+  S.view = "admin";
+  window.__adminTab = "unit";
+  renderAll();
+}
+function renderApplyAdmin(pending){
+  var done = S.applies.filter(function(a){ return a.状态 !== "待审核"; });
+  var html = '<h3 class="sec-h">待审核 <span class="tag">' + pending.length + '</span></h3>';
+  if (!pending.length){
+    html += '<div class="empty">暂无待审核申请</div>';
+  } else {
+    html += '<div class="card-b tight"><table><thead><tr><th>用户名</th><th>姓名</th><th>学号</th><th>班级</th><th>申请时间</th><th class="no-print">操作</th></tr></thead><tbody>';
+    pending.forEach(function(a){
+      var id = esc(recId(a));
+      html += '<tr><td class="mono">' + esc(a.用户名) + '</td><td>' + esc(a.姓名 || "") + '</td>' +
+        '<td class="mono">' + esc(a.学号 || "") + '</td><td>' + esc(a.班级 || "") + '</td>' +
+        '<td style="white-space:nowrap">' + esc(a.申请时间 || "") + '</td>' +
+        '<td class="acts no-print">' +
+        '<button class="btn sm pri" onclick="approveApply(\'' + id + '\')">通过</button> ' +
+        '<button class="btn sm danger" onclick="rejectApply(\'' + id + '\')">拒绝</button>' +
+        '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  if (done.length){
+    html += '<h3 class="sec-h" style="margin-top:18px">已处理 <span class="tag">' + done.length + '</span></h3>' +
+      '<div class="card-b tight"><table><thead><tr><th>用户名</th><th>姓名</th><th>学号</th><th>状态</th><th>申请时间</th></tr></thead><tbody>' +
+      done.map(function(a){
+        var cls = a.状态 === "已通过" ? "ok" : "err";
+        return '<tr><td class="mono">' + esc(a.用户名) + '</td><td>' + esc(a.姓名 || "") + '</td><td class="mono">' + esc(a.学号 || "") + '</td>' +
+          '<td><span class="pill ' + cls + '">' + esc(a.状态) + '</span></td><td style="white-space:nowrap">' + esc(a.申请时间 || "") + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+  return html;
+}
+function approveApply(id){
+  if (!needWrite("审核申请")) return;
+  var a = null;
+  S.applies.forEach(function(x){ if (recId(x) === id) a = x; });
+  if (!a) return;
+  add("user", {
+    "用户名": T(a.用户名), "姓名": T(a.姓名 || ""), "学号": T(a.学号 || ""),
+    "密码": T(a.密码 || ""), "角色": Sf("学生"), "站务员": Cf(false),
+    "注册时间": T(nowTxt()), "需改密码": Cf(false)
+  }).then(function(){
+    return upd("apply", id, { "状态": Sf("已通过") });
+  }).then(function(){
+    toast("已通过「" + (a.姓名 || a.用户名) + "」，其现在可以登录了", "ok");
+    return loadAll();
+  }).catch(function(){ toast("操作失败", "err"); });
+}
+function rejectApply(id){
+  if (!needWrite("审核申请")) return;
+  upd("apply", id, { "状态": Sf("已拒绝") }).then(function(){ toast("已拒绝", "ok"); loadAll(); });
+}
+function renderUnitAdmin(){
+  var html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">' +
+    '<h3 class="sec-h" style="margin:0">学习单元 <span class="tag">' + S.units.length + '</span></h3>' +
+    '<span class="spacer" style="flex:1"></span>' +
+    '<button class="btn pri sm" onclick="openUnitEdit()">新增单元</button></div>';
+  if (!S.units.length) return html + '<div class="empty">还没有学习单元</div>';
+  html += '<div class="card-b tight"><table><thead><tr><th>单元号</th><th>单元名称</th><th>周次</th><th>备课包链接</th><th>版本</th><th>排序</th><th class="no-print">操作</th></tr></thead><tbody>';
+  S.units.forEach(function(u){
+    var lk = unitLink(u);
+    html += '<tr><td class="mono">' + esc(u.单元号) + '</td><td>' + esc(u.单元名称 || "") + '</td>' +
+      '<td>' + esc(u.周次 || "") + '</td>' +
+      '<td class="mono" style="max-width:220px;word-break:break-all">' + (lk ? esc(lk) : '<span class="pill warn">未发布</span>') + '</td>' +
+      '<td>' + esc(u.备课包版本 || "") + '</td><td>' + esc(u.排序 || "") + '</td>' +
+      '<td class="acts no-print"><button class="btn gh sm" onclick="openUnitEdit(\'' + esc(u.单元号) + '\')">编辑</button>' +
+      '<button class="btn gh sm" onclick="removeUnit(\'' + esc(recId(u)) + '\')">删除</button></td></tr>';
+  });
+  return html + '</tbody></table></div>';
+}
+function openUnitEdit(unitNo){
+  var u = null;
+  if (unitNo) S.units.forEach(function(x){ if (x.单元号 === unitNo) u = x; });
+  var isNew = !u;
+  var body =
+    '<div class="row2"><div class="field"><label>单元号</label><input type="text" id="uNo" value="' + esc(u ? u.单元号 : "") + '" placeholder="如 LT4"></div>' +
+    '<div class="field"><label>单元名称</label><input type="text" id="uName" value="' + esc(u ? u.单元名称 : "") + '" placeholder="如 列表与字典"></div></div>' +
+    '<div class="row2"><div class="field"><label>周次</label><input type="text" id="uWeek" value="' + esc(u ? u.周次 : "") + '" placeholder="如 第13-16周"></div>' +
+    '<div class="field"><label>排序</label><input type="text" id="uSort" value="' + esc(u && u.排序 != null ? u.排序 : (S.units.length + 1)) + '"></div></div>' +
+    '<div class="field"><label>备课包链接</label><input type="text" id="uLink" value="' + esc(u ? unitLink(u) : "") + '" placeholder="https://…"></div>' +
+    '<div class="row2"><div class="field"><label>备课包版本</label><input type="text" id="uVer" value="' + esc(u ? u.备课包版本 : "") + '" placeholder="如 v1.0.0"></div>' +
+    '<div class="field"><label>发布时间</label><input type="text" id="uPub" value="' + esc(u ? u.发布时间 : "") + '" placeholder="留空自动填当前时间"></div></div>' +
+    '<p class="hint">发布备课后把链接填进来，学生即可在工作台复制下载。</p>';
+  modal(isNew ? "新增学习单元" : ("编辑单元 · " + unitNo), body,
+    '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="saveUnit(' + JSON.stringify(isNew ? "" : unitNo).replace(/"/g,"&quot;") + ')">保存</button>');
+}
+function saveUnit(origNo){
+  if (!needWrite("保存学习单元")) return;
+  var no = (document.getElementById("uNo").value || "").trim();
+  var nm = (document.getElementById("uName").value || "").trim();
+  var wk = (document.getElementById("uWeek").value || "").trim();
+  var so = (document.getElementById("uSort").value || "").trim();
+  var lk = (document.getElementById("uLink").value || "").trim();
+  var vr = (document.getElementById("uVer").value || "").trim();
+  var pb = (document.getElementById("uPub").value || "").trim();
+  if (!no){ toast("请填写单元号", "warn"); return; }
+  if (lk && !/^https?:\/\//i.test(lk)){ toast("链接需要以 http:// 或 https:// 开头", "warn"); return; }
+  var props = {
+    "单元号": T(no), "单元名称": T(nm), "周次": T(wk),
+    "备课包链接": URLf(vr || nm || no, lk), "备课包版本": T(vr),
+    "排序": Nf(so || 0), "发布时间": T(pb || (lk ? nowTxt() : ""))
+  };
+  var target = null;
+  if (origNo) S.units.forEach(function(x){ if (x.单元号 === origNo) target = x; });
+  var op = target ? upd("unit", recId(target), props) : add("unit", props);
+  op.then(function(){
+    closeModal(); toast("已保存", "ok");
+    if (!target) S.unit = null;
+    return loadAll();
+  }).catch(function(){ toast("保存失败", "err"); });
+}
+function removeUnit(id){
+  if (!needWrite("删除学习单元")) return;
+  confirmBox("删除学习单元", "删除后该单元在左树的入口会消失，已提交的学习报告不会被删除。确定删除？", function(){
+    del("unit", id).then(function(){ toast("已删除", "ok"); loadAll(); });
+  });
+}
+function renderNoticeAdmin(){
+  var body = '<div class="field"><label>标题</label><input type="text" id="nTitle" placeholder="如 本周学习安排"></div>' +
+    '<div class="field"><label>正文</label><textarea id="nBody" placeholder="公告内容"></textarea></div>' +
+    '<div class="field"><label><input type="checkbox" id="nTop" style="width:auto;margin-right:6px">置顶显示</label></div>' +
+    '<button class="btn pri" onclick="saveNotice()">发布公告</button>';
+  var list = S.notices.length ? S.notices.map(function(n){
+    return '<div class="notice"><h4>' + (n.置顶 ? '<span class="pill pri">置顶</span> ' : '') + esc(n.标题) +
+      '<span class="t">' + esc(n.发布时间 || "") + '</span>' +
+      '<button class="btn gh sm" style="margin-left:6px" onclick="removeNotice(\'' + esc(recId(n)) + '\')">删除</button></h4>' +
+      '<p>' + esc(n.正文 || "") + '</p></div>';
+  }).join("") : '<div class="empty">暂无公告</div>';
+  return '<h3 class="sec-h">发布新公告</h3><div class="card-b" style="padding:0 0 14px">' + body + '</div>' +
+    '<h3 class="sec-h">已发布 <span class="tag">' + S.notices.length + '</span></h3>' + list;
+}
+function saveNotice(){
+  if (!needWrite("发布公告")) return;
+  var t = (document.getElementById("nTitle").value || "").trim();
+  var b = (document.getElementById("nBody").value || "").trim();
+  var top = document.getElementById("nTop").checked;
+  if (!t){ toast("请填写标题", "warn"); return; }
+  add("notice", { "标题": T(t), "正文": T(b), "置顶": Cf(top), "发布时间": T(nowTxt()) })
+    .then(function(){ toast("公告已发布", "ok"); loadAll(); });
+}
+function removeNotice(id){
+  if (!needWrite("删除公告")) return;
+  confirmBox("删除公告", "确定删除这条公告？", function(){
+    del("notice", id).then(function(){ toast("已删除", "ok"); loadAll(); });
+  });
+}
+function renderMembersAdmin(){
+  var html = '<h3 class="sec-h">成员 <span class="tag">' + S.users.length + '</span></h3>';
+  html += '<div class="card-b tight"><table><thead><tr><th>用户名</th><th>姓名</th><th>学号</th><th>角色</th><th>注册时间</th><th class="no-print">操作</th></tr></thead><tbody>';
+  S.users.forEach(function(u){
+    var id = esc(recId(u));
+    html += '<tr><td class="mono">' + esc(u.用户名) + '</td><td>' + esc(u.姓名 || "") + '</td><td class="mono">' + esc(u.学号 || "") + '</td>' +
+      '<td><span class="pill' + (u.角色 === "教师" ? " pri" : "") + '">' + esc(u.角色) + '</span></td>' +
+      '<td style="white-space:nowrap">' + esc(u.注册时间 || "") + '</td>' +
+      '<td class="acts no-print">' +
+      (isOwner() && u.角色 !== "教师" ? '<button class="btn gh sm" onclick="openResetPw(\'' + id + '\')">重置密码</button>' : '') +
+      (isOwner() && u.角色 === "学生" ? '<button class="btn gh sm" onclick="promote(\'' + id + '\')">设为助教</button>' : '') +
+      (isOwner() && u.角色 === "助教" ? '<button class="btn gh sm" onclick="demote(\'' + id + '\')">取消助教</button>' : '') +
+      '</td></tr>';
+  });
+  return html + '</tbody></table></div>';
+}
+function openResetPw(id){
+  var body = '<div class="field"><label>新密码</label><input type="text" id="fNewPw" placeholder="至少 6 位，请告知学生"></div>';
+  modal("重置密码", body,
+    '<button class="btn" onclick="closeModal()">取消</button>' +
+    '<button class="btn pri" onclick="saveResetPw(' + JSON.stringify(id).replace(/"/g,"&quot;") + ')">确定重置</button>');
+}
+function saveResetPw(id){
+  if (!needWrite("重置密码")) return;
+  var p = (document.getElementById("fNewPw").value || "").trim();
+  if (p.length < 6){ toast("密码至少 6 位", "warn"); return; }
+  upd("user", id, { "密码": T(hash(p)) }).then(function(){ closeModal(); toast("密码已重置", "ok"); loadAll(); });
+}
+function promote(id){ if (!needWrite("调整角色")) return; upd("user", id, { "角色": Sf("助教") }).then(function(){ toast("已设为助教", "ok"); loadAll(); }); }
+function demote(id){ if (!needWrite("调整角色")) return; upd("user", id, { "角色": Sf("学生") }).then(function(){ toast("已取消助教", "ok"); loadAll(); }); }
+function renderDataAdmin(){
+  return '<h3 class="sec-h">数据导出</h3>' +
+    '<p class="hint">导出为 CSV，可用 Excel 打开，用于教学档案与成绩登记。</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
+    '<button class="btn pri" onclick="exportCSV(\'report\')">导出学习报告提交情况</button>' +
+    '<button class="btn" onclick="exportCSV(\'user\')">导出成员名单</button>' +
+    '<button class="btn" onclick="exportCSV(\'apply\')">导出注册申请记录</button>' +
+    '<button class="btn" onclick="exportCSV(\'unit\')">导出学习单元与备课包链接</button></div>' +
+    '<p class="hint" style="margin-top:14px">当前统计：成员 ' + S.users.length + ' 人 · 学习单元 ' + S.units.length +
+    ' 个 · 学习报告 ' + S.reports.length + ' 条 · 公告 ' + S.notices.length + ' 条</p>';
+}
+function exportCSV(which){
+  var cols, rows, name;
+  if (which === "report"){
+    cols = ["学号","姓名","单元号","报告链接","提交时间","查看状态","教师评语"];
+    rows = S.reports.map(function(r){ return [r.学号,r.姓名,r.单元号,linkOf(r.报告链接),r.提交时间,r.查看状态,r.教师评语]; });
+    name = "学习报告提交情况";
+  } else if (which === "user"){
+    cols = ["用户名","姓名","学号","角色","注册时间"];
+    rows = S.users.map(function(u){ return [u.用户名,u.姓名,u.学号,u.角色,u.注册时间]; });
+    name = "成员名单";
+  } else if (which === "apply"){
+    cols = ["用户名","姓名","学号","班级","状态","申请时间"];
+    rows = S.applies.map(function(a){ return [a.用户名,a.姓名,a.学号,a.班级,a.状态,a.申请时间]; });
+    name = "注册申请记录";
+  } else {
+    cols = ["单元号","单元名称","周次","备课包链接","备课包版本","排序","发布时间"];
+    rows = S.units.map(function(u){ return [u.单元号,u.单元名称,u.周次,unitLink(u),u.备课包版本,u.排序,u.发布时间]; });
+    name = "学习单元";
+  }
+  var csv = "\ufeff" + cols.join(",") + "\n" + rows.map(function(r){
+    return r.map(function(c){
+      var s = String(c == null ? "" : c);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+    }).join(",");
+  }).join("\n");
+  try{
+    var blob = new Blob([csv], { type:"text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name + "_" + nowTxt().slice(0,10).replace(/-/g,"") + ".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast("已导出 " + name, "ok");
+  }catch(e){ toast("导出失败", "err"); }
+}
+
+/* ---------- 12. 公告 ---------- */
+function openNotice(){
+  var list = S.notices.length ? S.notices.map(function(n){
+    return '<div class="notice"><h4>' + (n.置顶 ? '<span class="pill pri">置顶</span> ' : '') + esc(n.标题) +
+      '<span class="t">' + esc(n.发布时间 || "") + '</span></h4><p>' + esc(n.正文 || "") + '</p></div>';
+  }).join("") : '<div class="empty">暂无教学公告</div>';
+  modal("教学公告", list, '<button class="btn" onclick="closeModal()">关闭</button>', true);
+}
+
+/* ---------- 13. 主渲染 ---------- */
+function pickUnit(no){
+  S.units.forEach(function(u){ if (u.单元号 === no) S.unit = u; });
+  S.view = "unit";
+  renderAll();
+}
+function renderGate(){
+  return '<div class="gate"><div class="card"><div class="card-b">' +
+    '<h2>' + esc((S.course && S.course.课程名称) || "课程教学管理工作台") + '</h2>' +
+    '<p>学生请先「注册」，等老师审核通过后登录，即可查看课程包与各学习单元的备课包链接，并提交学习报告。<br>教师请使用教师账号登录。</p>' +
+    '<p class="hint">为保障课程资源安全，<b>课程包与备课包链接仅在登录后可见</b>。</p>' +
+    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+    '<button class="btn pri" onclick="openLogin()">登录</button>' +
+    '<button class="btn" onclick="openRegister()">注册</button>' +
+    '<button class="btn" onclick="openNotice()">查看教学公告</button>' +
+    '</div></div></div></div>';
+}
+function renderMain(){
+  if (!S.me) return renderGate();
+  if (S.view === "admin" && isTeacher()) return renderAdmin();
+  if (!S.units.length){
+    return '<div class="card"><div class="state"><div class="big">—</div><p>这门课程还没有学习单元</p>' +
+      (isOwner() ? '<button class="btn pri" onclick="openAdmin();adminTab(\'unit\')">去添加</button>' : '<p class="hint">请等待老师发布</p>') +
+      '</div></div>';
+  }
+  if (!S.unit) S.unit = S.units[0];
+  return isTeacher() ? renderTeacherUnit(S.unit) : renderStudentUnit(S.unit);
+}
+function loadDemo(){ if (!OFFLINE) return; Mock.reset(); Mock.demo(); location.reload(); }
+function renderAll(){
+  renderTop();
+  var app = document.getElementById("app");
+  var warn = OFFLINE
+    ? '<div class="robar err">当前页面<b>未接入资料库</b>（数据源 OFFLINE）：注册、审核、提交、修改均<b>只写入本机浏览器</b>，不会进入线上。请在已登录 WorkBuddy 的客户端中，从<b>发布共享链接</b>打开本页（不要直接打开资料库里的原始文件）。 <button class="btn sm" onclick="loadDemo()">载入演示数据</button></div>'
+    : (S.readOnly
+      ? '<div class="robar">当前环境<b>未登录资料库</b>：可以浏览，但不能提交或修改。请在已登录 WorkBuddy 的客户端中打开本页。</div>'
+      : '');
+  if (!S.me || S.view === "admin"){
+    app.innerHTML = warn + '<div class="layout" style="grid-template-columns:1fr;display:block">' + renderMain() + '</div>';
+  } else {
+    app.innerHTML = warn + '<div class="layout">' + renderTree() + '<div>' + renderMain() + '</div></div>';
+  }
+}
+
+/* ---------- 14. 初始化 ---------- */
+(function init(){
+  /* 离线时不自动注入演示数据（避免被误判为「发错了案例工作台」）：
+     改由顶部红条里的「载入演示数据」按钮显式触发 loadDemo()。 */
+  document.getElementById("btnNotice").addEventListener("click", openNotice);
+  document.getElementById("mask").addEventListener("click", function(e){
+    if (e.target && e.target.id === "mask") closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !document.getElementById("mask").hidden) closeModal();
+  });
+  if (db.onUpdated){
+    try{
+      db.onUpdated(function(ev){
+        var ids = (ev && ev.databaseIds) || [];
+        if (!ids.length || ids.some(function(x){ for (var k in DB) if (DB[k] === x) return true; return false; })){
+          if (!document.getElementById("mask").hidden) return;
+          loadAll();
+        }
+      });
+    }catch(e){}
+  }
+  loadAll();
+})();
+</script>
+</body>
+</html>
