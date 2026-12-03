@@ -76,16 +76,49 @@ cp tools/pre-commit.sh .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 
 **生效条件**：新开一个会话。已开会话持有旧配置，不会热加载。
 
-## 三、使用者：按角色安装
+## 三、安装
 
-### 前置（所有人必做，只做一次）
+> 三种方式任选其一。共享 Skill 是两端共用的底座，**同机两个角色时只需装一次**。
+
+### 方式一 · 对话式（推荐）
+
+把仓库地址发给你的智能体，然后直接说指令：
+
+| 你说 | 装什么 |
+|---|---|
+| **安装智能助教** | 教师端 `teaching-assistant` + `teaching-core` + `learning-activities` + **`cc-design`** |
+| **安装智能学伴** | 学生端 `learning-buddy` + `teaching-core` + `learning-activities`（**不装 `cc-design`**） |
+
+两条指令的识别规则、执行步骤、以及「成功 / 重复安装 / 失败」三种反馈模板见 [`install/SKILL.md`](install/SKILL.md)；
+角色与安装目标的映射唯一事实源是 [`install/roles.json`](install/roles.json)。
+
+> 学生端不装 `cc-design` 的原因：学生端零生成（只呈现教师发布的载体），不需要动画/载体设计引擎。
+
+### 方式二 · 命令行
+
+```bash
+git clone --depth 1 https://github.com/<你的账号>/SDAC.git ~/sdac
+~/sdac/install/install.sh --list                    # 查看角色与对应指令
+~/sdac/install/install.sh --role teacher            # 安装智能助教
+~/sdac/install/install.sh --role student            # 安装智能学伴
+~/sdac/install/install.sh --role teacher --dry-run  # 只预演，不写入
+~/sdac/install/install.sh --role teacher --zip      # 额外产出 zip，供 GUI 导入
+```
+
+脚本执行顺序：环境检查 → 重复安装检测 → 备份 → 按角色安装共享 Skill 子集 → 安装专家包 → 更新注册表 → 打印下一步。
+退出码 `0` 成功或已安装、`1` 安装失败、`2` 用法错误；失败时会给出备份路径与回滚方式。
+
+### 方式三 · 手动（GUI 导入）
+
+#### 前置：装共享 Skill（所有人必做，只做一次）
 
 共享内核不是专家包，**不能随专家包自动安装**，必须先放入用户级技能目录：
 
 ```bash
-# macOS / Linux
-mkdir -p ~/.workbuddy/skills
+# 教师端（三个）
 cp -R shared-skills/teaching-core shared-skills/learning-activities shared-skills/cc-design ~/.workbuddy/skills/
+# 学生端（两个，不装 cc-design）
+cp -R shared-skills/teaching-core shared-skills/learning-activities ~/.workbuddy/skills/
 ```
 
 > 缺 `teaching-core` / `learning-activities`：专家激活直接失败。

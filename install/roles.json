@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "marketplace": "my-experts",
+  "_说明": "角色 → 安装目标的唯一事实源。install.sh 与 install/SKILL.md 均读取本文件，禁止在代码或提示词里另写一份映射。",
+  "roles": {
+    "teacher": {
+      "displayName": "MTT智能助教",
+      "profession": "数智化课程建设与备课专家",
+      "package": "teaching-assistant",
+      "skills": ["teaching-core", "learning-activities", "cc-design"],
+      "commands": ["安装智能助教", "安装 MTT智能助教", "安装教师端"],
+      "activateHint": "新开会话后，专家中心「我的专家」应出现「MTT智能助教」（数智化课程建设与备课专家）"
+    },
+    "student": {
+      "displayName": "MTT智能学伴",
+      "profession": "个性化学习引导专家",
+      "package": "learning-buddy",
+      "skills": ["teaching-core", "learning-activities"],
+      "commands": ["安装智能学伴", "安装 MTT智能学伴", "安装学生端"],
+      "activateHint": "新开会话后，专家中心「我的专家」应出现「MTT智能学伴」（个性化学习引导专家）"
+    }
+  },
+  "_共享说明": "teaching-core 与 learning-activities 两端都必需；cc-design 仅教师端需要（备课期生成学习内容载体），学生端不装。"
+}
