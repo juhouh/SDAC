@@ -25,11 +25,19 @@ sdac/
 │   ├── deploy.sh                  部署到本机 WorkBuddy（源码 + 生效缓存 + 注册表 + 内核）
 │   ├── verify.py                  一致性自检（源 ↔ 部署 ↔ 注册表）
 │   ├── package.sh                 三件套打包（含独立分发包）
+│   ├── release.sh                 一键发版（预检 → 部署 → 打包 → notes → tag）
 │   ├── dist-template/             发布文案模板（changelog / README / 安装说明）
 │   └── pre-commit.sh              提交守卫（拦学生数据 / 二进制 / 凭据）
-├── docs/CHANGELOG.md
+├── docs/
+│   ├── CHANGELOG.md               变更记录
+│   └── RELEASE.md                 发版流程与 Release 附件清单
+├── CONTRIBUTING.md                维护须知（改什么必须同改哪里）
+├── LICENSE                        MIT（代码）
 └── .gitignore
 ```
+
+> 发版见 [`docs/RELEASE.md`](docs/RELEASE.md)；改代码前先读 [`CONTRIBUTING.md`](CONTRIBUTING.md)
+> （里面是「改角色名/显示名要同时改哪些文件」的落点表——漏一处就会在发布物里露旧名）。
 
 ## 二、维护者：改完怎么生效
 
