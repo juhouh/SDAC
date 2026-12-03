@@ -130,7 +130,7 @@ for r, ds, fs in os.walk(ROOT):
     if rel.split("/")[0] in ("course", "share", "releases") and not is_ignored(rel):
         bad.append(rel + "/（未被 .gitignore 排除，会误入库）")
     for f in fs:
-        if f.endswith(".zip"):
+        if f.endswith(".zip") and not is_ignored(norm(os.path.join(rel, f))):
             bad.append(norm(os.path.join(rel, f)) + "（二进制不应入库）")
 if bad:
     rows.append(("⚠ ", "仓库卫生", f"{len(bad)} 项不宜入库，如 {bad[0]}"))
