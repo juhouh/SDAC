@@ -31,8 +31,18 @@ git push origin main --follow-tags
 | 3 | `package.sh releases/`：三件套 + 独立分发包 + `SHA256SUMS.txt` | ✅ 自检不过即止 |
 | 4 | 生成 `releases/RELEASE-NOTES-<tag>.md`（取自 `docs/CHANGELOG.md` 最新一节） | — |
 | 5 | `git tag -a <tag>`（annotated，含 notes 摘要） | — |
+| 6 | `gh release create`（自动上传 5 个附件、正文用 notes） | 失败不阻断：tag 与产物仍有效，降级为手动提示 |
 
-`--dry-run` 只做预检与打印；`--no-tag` 跳过打标签。
+`--dry-run` 只做预检与打印；`--no-tag` 跳过打标签；`--no-release` 只打 tag 不建 Release；
+`--release-only` 在**tag 已存在**时仅用最近一批产物补建 Release（用于补发/补救）。
+
+**前置**：自动建 Release 需要 `gh` 已安装并登录
+
+```bash
+brew install gh && gh auth login     # 一次性
+```
+
+未装 `gh` 时脚本不会失败——它会打印手动步骤（选 tag → 粘贴 notes → 拖附件）。
 
 ## 三、tag 与产物命名
 

@@ -9,6 +9,7 @@
 #   ./tools/release.sh --no-package    # 只部署，不打包（内部调试用）
 #   ./tools/release.sh --allow-unchanged  # 内容与已发布版一致时仍打包并打 tag（补建 Release 用）
 #   ./tools/release.sh --no-release       # 只打 tag，不创建 GitHub Release
+#   ./tools/release.sh --release-only     # tag 已在时，仅用最近一批产物补建 GitHub Release
 #
 # 前置：改好 plugins/<包>/.codebuddy-plugin/plugin.json 的 version，
 #       并更新 tools/dist-template/changelog.md。
@@ -17,7 +18,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-DRY=0; TAG=1; PKG=1; ALLOW_UNCHANGED=0; RELEASE=1
+DRY=0; TAG=1; PKG=1; ALLOW_UNCHANGED=0; RELEASE=1; ONLY_RELEASE=0
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY=1 ;;
@@ -25,11 +26,39 @@ for a in "$@"; do
     --no-package) PKG=0 ;;
     --allow-unchanged) ALLOW_UNCHANGED=1 ;;
     --no-release) RELEASE=0 ;;
+    --release-only) ONLY_RELEASE=1 ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "❌ 未知参数：$a"; exit 2 ;;
   esac
 done
 die() { echo "❌ $*" >&2; exit 1; }
+
+# ---------- 仅补建 Release（tag 已存在时用） ----------
+if [ "$ONLY_RELEASE" = 1 ]; then
+  command -v gh >/dev/null 2>&1 || die "未安装 gh —— 无法自动建 Release（brew install gh && gh auth login）"
+  gh auth status >/dev/null 2>&1 || die "gh 未登录 —— 先执行 gh auth login"
+  LAST_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+  [ -n "$LAST_TAG" ] || die "仓库内没有任何 tag"
+  NOTES="$ROOT/releases/RELEASE-NOTES-${LAST_TAG}.md"
+  [ -f "$NOTES" ] || die "缺少 $NOTES —— 请先正常发版一次生成正文"
+  REL_DIR="$(ls -1dt "$ROOT/releases"/SDAC-* 2>/dev/null | grep -v '\.zip$' | head -1 || true)"
+  [ -n "$REL_DIR" ] || die "releases/ 下没有发布批次目录 —— 请先 ./tools/package.sh releases"
+  echo "仅建 Release：tag=$LAST_TAG ｜ 批次=$(basename "$REL_DIR")"
+  if [ "$DRY" = 1 ]; then
+    echo "将执行：gh release create $LAST_TAG --title \"SDAC $LAST_TAG\" --notes-file $NOTES <5 个附件>"
+    exit 0
+  fi
+  set -- "${REL_DIR}.zip" \
+    "$REL_DIR"/teaching-assistant-*.zip "$REL_DIR"/learning-buddy-*.zip \
+    "$REL_DIR"/shared-skills-*.zip "$REL_DIR"/SHA256SUMS.txt
+  if gh release create "$LAST_TAG" --title "SDAC ${LAST_TAG}" --notes-file "$NOTES" "$@"; then
+    echo "✅ Release 已创建"
+  else
+    echo "❌ Release 创建失败（若该 tag 已有 Release，请到网页修改）" >&2
+    exit 1
+  fi
+  exit 0
+fi
 
 echo "======================================"
 echo "SDAC 发版 ｜ $([ "$DRY" = 1 ] && echo 预检模式 || echo 正式执行)"
