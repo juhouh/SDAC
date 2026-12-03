@@ -57,6 +57,10 @@ SHA256SUMS.txt                        三件套全 64 位摘要
 
 Release 正文直接粘贴 `releases/RELEASE-NOTES-<tag>.md` 的内容。
 
+> **发布包自带安装器**：`SDAC-*.zip` 内已含 `install/`（install.sh + roles.json + BOOTSTRAP.md + SKILL.md），
+> 接收方解压后 `cd SDAC-* && ./install/install.sh --role teacher|student` 即可，无需命令行知识之外的前置步骤。
+> 打包自检会校验这四个文件在位（缺失即 `❌ 产物自检失败`）。
+
 ## 五、发布后必查（3 项）
 
 ```bash

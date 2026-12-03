@@ -11,9 +11,13 @@ set -euo pipefail
 EXPERT_MANAGER="$(ls -d "$HOME"/.workbuddy/plugins/cache/workbuddy-builtin/skill-expert-manager/*/ 2>/dev/null | sort -V | tail -1)"
 EXPERT_MANAGER="${EXPERT_MANAGER%/}"
 [ -n "$EXPERT_MANAGER" ] || { echo "❌ 未找到 skill-expert-manager（内置 Skill 缓存缺失）"; exit 1; }
-PLUGINS="$HOME/.workbuddy/plugins/marketplaces/my-experts/plugins"
-SKILLS="$HOME/.workbuddy/skills"
 BASE="$(cd "$(dirname "$0")/.." && pwd)"
+# 唯一源 = 仓库；但内置打包器（package_expert.py）要求源必须位于本机 marketplace 目录内，
+# 故打包前先把仓库同步过去（只动源码目录，不碰 cache 与注册表）。
+SRC_PLUGINS="$BASE/plugins"
+MKT="$HOME/.workbuddy/plugins/marketplaces/my-experts/plugins"
+PLUGINS="$MKT"
+SKILLS="$BASE/shared-skills"
 OUT_ROOT="${1:-$BASE/share}"
 # 时间戳：默认取当前时间；可用环境变量 STAMP=... 覆盖（补发/复现同一批次必须固定，否则产物名漂移、独立分发包与三件套会不同批）
 STAMP="${STAMP:-$(date +%Y%m%d-%H%M)}"
@@ -30,6 +34,20 @@ for d in "$EXPERT_MANAGER/scripts/package_expert.py" "$PLUGINS/teaching-assistan
 done
 echo "✅ 组件齐全"
 
+# 0.1 仓库 → 专家目录同步（必须先于版本读取）（打包器要求源在 marketplace 内；只动源码，不碰 cache/注册表）
+echo "--- 同步仓库 → 专家目录 ---"
+for pkg in teaching-assistant learning-buddy; do
+  [ -d "$SRC_PLUGINS/$pkg" ] || continue
+  if diff -r -x '__pycache__' -x '*.pyc' -x '*.pyc.*' -x '.DS_Store' -x '.orphaned_at' \
+        "$SRC_PLUGINS/$pkg" "$MKT/$pkg" >/dev/null 2>&1; then
+    echo "✅ $pkg 已同步"
+  else
+    echo "ℹ️  $pkg 仓库与专家目录不同 → 同步后打包"
+    rsync -a --delete --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' \
+      "$SRC_PLUGINS/$pkg/" "$MKT/$pkg/"
+  fi
+done
+
 # 0.1 版本从 plugin.json 动态读取（禁止硬编码，防 INSTALL 版本漂移）
 ver_of() { python3 -c "import json,sys;print(json.load(open(sys.argv[1],encoding='utf-8'))['version'])" "$1"; }
 LB_VER="$(ver_of "$PLUGINS/learning-buddy/.codebuddy-plugin/plugin.json")"
@@ -44,19 +62,6 @@ F_TA="teaching-assistant-v$TA_VER-$STAMP.zip"
 F_LB="learning-buddy-v$LB_VER-$STAMP.zip"
 F_SK="shared-skills-$SYS_TAG-$STAMP.zip"
 echo "📦 产物命名：${F_TA} / ${F_LB} / ${F_SK}"
-
-# 0.2 源 = 缓存一致性（不一致则本地实际加载的不是本次打包内容，只告警不阻断）
-for pair in "learning-buddy $LB_VER" "teaching-assistant $TA_VER"; do
-  set -- $pair
-  # ★ 必须排除字节码/系统垃圾：`py_compile` 会在源码树留 __pycache__（含中断产生的 *.pyc.<随机数>），
-  #   缓存侧通常没有 → 裸 diff 会误报「源 ≠ 缓存」，把正常状态显示成警告（2026-10-30 实测）
-  if diff -r -x '__pycache__' -x '*.pyc' -x '*.pyc.*' -x '.DS_Store' -x '.orphaned_at' \
-        "$PLUGINS/$1" "$CACHE/$1/$2" >/dev/null 2>&1; then
-    echo "✅ $1 源 = 缓存 $2"
-  else
-    echo "⚠️  $1 源 ≠ 缓存 $2（本地加载的可能不是本次打包内容，建议先同步缓存）"
-  fi
-done
 
 # 1. 打包两个专家包（package_expert.py 按包名产出，此处重命名带版本+时间戳）
 mkdir -p "$OUT"
@@ -76,6 +81,16 @@ cp -R "$SKILLS/teaching-core" "$OUT/shared-skills/"
 cp -R "$SKILLS/learning-activities" "$OUT/shared-skills/"
 cp -R "$SKILLS/cc-design" "$OUT/shared-skills/"
 echo "✅ shared-skills/teaching-core + learning-activities + cc-design"
+
+echo "--- 复制安装器 ---"
+if [ -d "$BASE/install" ]; then
+  rm -rf "$OUT/install"
+  cp -R "$BASE/install" "$OUT/install"
+  chmod +x "$OUT/install/install.sh" 2>/dev/null || true
+  echo "✅ install/（install.sh + roles.json + BOOTSTRAP.md + SKILL.md）"
+else
+  echo "⚠️  未找到 $BASE/install —— 发布包将不含一键安装器"
+fi
 
 # 2.5 打包共享 Skill 独立 zip（三件套分别打包）
 echo "--- 打包 $F_SK ---"
@@ -103,7 +118,23 @@ __F_SK__        # 共享依赖（teaching-core + learning-activities + cc-design
 - 学生使用：__F_SK__ + __F_LB__
 - 汇总包 SDAC-__SYS_TAG__-__BUILD_TIME__.zip 含全部三部分，可一次分发
 
-## 安装步骤
+## 一键安装（推荐，本包自带安装器）
+
+在本包根目录执行（macOS / Linux）：
+
+```bash
+./install/install.sh --list            # 查看角色与对应指令
+./install/install.sh --role teacher    # 安装教师端：MTT智能助教（含 cc-design）
+./install/install.sh --role student    # 安装学生端：MTT智能学伴（不含 cc-design）
+```
+
+脚本依次：环境检查 → 重复安装检测 → 备份 → 按角色复制共享 Skill → 安装专家包 → 更新注册表 → 提示下一步。
+退出码：`0` 成功或已安装 ｜ `1` 安装失败 ｜ `2` 用法错误。失败时会给出备份路径与回滚方式。
+
+> **Windows**：用 Git Bash 执行同样命令；或走下方「手动安装」+ GUI 导入。
+> **想在对话框里装**：把仓库地址发给智能体并说「安装智能助教」，或让它按 `install/BOOTSTRAP.md` 执行。
+
+## 手动安装（GUI 导入）
 
 ### 第 1 步 · 安装共享 Skill（必须先做，所有人）
 
@@ -382,6 +413,11 @@ for sk_name in ("teaching-core", "learning-activities", "cc-design"):
     sk_junk = sorted(x for x in raw if ignorable(x))
     if sk_junk:
         print(f"  ⚠️  {F_SK}/{sk_name} 含 {len(sk_junk)} 个可忽略文件：{sk_junk[:2]}")
+
+# 一键安装器必须在包内（缺失则接收方只能手动装，与 INSTALL 说明不符）
+for need in ("install/install.sh", "install/roles.json", "install/BOOTSTRAP.md", "install/SKILL.md"):
+    if not os.path.exists(os.path.join(out, need)):
+        bad.append(f"发布包缺 {need}（INSTALL.md 已宣称支持一键安装）")
 
 if bad:
     print("❌ 产物自检失败：")

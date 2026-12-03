@@ -84,6 +84,33 @@ echo "======================================"
 echo "  专家包：$PKG"
 echo "  共享 Skill：$SKILLS"
 
+# ---------- 源解析：仓库模式 / 发布包模式（两种来源，一套安装逻辑） ----------
+TMP_SRC=""
+cleanup_src() { [ -n "$TMP_SRC" ] && rm -rf "$TMP_SRC" || true; }
+trap cleanup_src EXIT
+
+if [ -d "$ROOT/plugins/$PKG" ] && [ -d "$ROOT/shared-skills" ]; then
+  SRC_MODE="仓库"
+  PKG_DIR="$ROOT/plugins/$PKG"
+  SKILLS_ROOT="$ROOT/shared-skills"
+else
+  PKG_ZIP="$(ls "$ROOT/$PKG"-v*.zip 2>/dev/null | head -1 || true)"
+  SK_ZIP="$(ls "$ROOT"/shared-skills-*.zip 2>/dev/null | head -1 || true)"
+  if [ -z "$PKG_ZIP" ] || [ -z "$SK_ZIP" ]; then
+    echo "❌ 当前目录既不是 SDAC 仓库，也不是发布包目录" >&2
+    echo "   仓库模式需要：plugins/${PKG}/ 与 shared-skills/" >&2
+    echo "   发布包模式需要：${PKG}-v*.zip 与 shared-skills-*.zip（解压发布包后应位于同一层）" >&2
+    exit 1
+  fi
+  SRC_MODE="发布包"
+  TMP_SRC="$(mktemp -d)"
+  unzip -q "$PKG_ZIP" -d "$TMP_SRC/pkg" || { echo "❌ 解压失败：$PKG_ZIP" >&2; exit 1; }
+  unzip -q "$SK_ZIP" -d "$TMP_SRC/sk" || { echo "❌ 解压失败：$SK_ZIP" >&2; exit 1; }
+  PKG_DIR="$TMP_SRC/pkg/$PKG"
+  SKILLS_ROOT="$TMP_SRC/sk/shared-skills"
+fi
+echo "  来源：$SRC_MODE"
+
 # ---------- 前置：环境与仓库完整性 ----------
 echo "--- 1. 环境检查 ---"
 if [ ! -d "$WB" ]; then
@@ -94,16 +121,17 @@ fi
 echo "  ✅ WorkBuddy 目录：$WB"
 
 MISSING=""
-for s in $SKILLS; do [ -d "$ROOT/shared-skills/$s" ] || MISSING="$MISSING $s"; done
-[ -d "$ROOT/plugins/$PKG" ] || MISSING="$MISSING plugins/$PKG"
+for s in $SKILLS; do [ -d "$SKILLS_ROOT/$s" ] || MISSING="$MISSING $s"; done
+[ -d "$PKG_DIR" ] || MISSING="$MISSING $PKG"
 if [ -n "$MISSING" ]; then
-  echo "❌ 仓库内容不完整，缺少：${MISSING}" >&2
-  echo "   可能是 clone 未完成或下载了不完整的包。请删除后重新 clone：git clone <仓库地址> ~/sdac" >&2
+  echo "❌ 内容不完整（${SRC_MODE}模式），缺少：${MISSING}" >&2
+  echo "   仓库模式：clone 可能中断，请重新 git clone" >&2
+  echo "   发布包模式：请确认解压后 ${PKG}-*.zip 与 shared-skills-*.zip 与 install/ 在同一层" >&2
   exit 1
 fi
-echo "  ✅ 仓库内容完整（专家包 + 所需共享 Skill）"
+echo "  ✅ 内容完整（专家包 + 所需共享 Skill，来源：${SRC_MODE}）"
 
-VER="$(python3 -c "import json;print(json.load(open('$ROOT/plugins/$PKG/.codebuddy-plugin/plugin.json',encoding='utf-8'))['version'])")"
+VER="$(python3 -c "import json;print(json.load(open('$PKG_DIR/.codebuddy-plugin/plugin.json',encoding='utf-8'))['version'])")"
 MK="$(python3 -c "import json;print(json.load(open('$ROLES',encoding='utf-8'))['marketplace'])")"
 MP="$WB/plugins/marketplaces/$MK/plugins/$PKG"
 CACHE="$WB/plugins/cache/$MK/$PKG/$VER"
@@ -114,7 +142,7 @@ echo "  版本：v$VER"
 echo "--- 2. 检查是否已安装 ---"
 ALREADY=0
 if [ -d "$CACHE" ]; then
-  DIFF="$(diff -r -x '.DS_Store' -x '__pycache__' -x '*.pyc' -x '.orphaned_at' "$ROOT/plugins/$PKG" "$CACHE" 2>/dev/null || true)"
+  DIFF="$(diff -r -x '.DS_Store' -x '__pycache__' -x '*.pyc' -x '.orphaned_at' "$PKG_DIR" "$CACHE" 2>/dev/null || true)"
   if [ -z "$DIFF" ]; then
     ALREADY=1
     echo "  ℹ️  $NAME v$VER 已安装且内容一致"
@@ -164,7 +192,7 @@ FAILED=0
 for s in $SKILLS; do
   dst="$WB/skills/$s"
   mkdir -p "$dst" 2>/dev/null || { echo "  ❌ ${s}：无法创建目录 $dst"; FAILED=1; continue; }
-  if rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' "$ROOT/shared-skills/$s/" "$dst/" 2>/dev/null; then
+  if rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' "$SKILLS_ROOT/$s/" "$dst/" 2>/dev/null; then
     echo "  ✅ $s"
   else
     echo "  ❌ ${s}：复制失败（检查磁盘空间与权限）"; FAILED=1
@@ -175,8 +203,8 @@ done
 # ---------- 安装专家包 ----------
 echo "--- 5. 安装专家包 $PKG v$VER ---"
 mkdir -p "$MP" "$CACHE" 2>/dev/null || die "无法创建目录：${CACHE}（检查权限）"
-if ! rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' "$ROOT/plugins/$PKG/" "$MP/" 2>/dev/null \
-   || ! rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' "$ROOT/plugins/$PKG/" "$CACHE/" 2>/dev/null; then
+if ! rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' "$PKG_DIR/" "$MP/" 2>/dev/null \
+   || ! rsync -a --exclude='.DS_Store' --exclude='__pycache__' --exclude='*.pyc' --exclude='.orphaned_at' "$PKG_DIR/" "$CACHE/" 2>/dev/null; then
   echo "❌ 安装失败：专家包复制失败" >&2
   echo "   已备份原内容于 $BK" >&2
   exit 1
@@ -223,7 +251,7 @@ if [ "$ZIP" = 1 ]; then
   echo "--- 6. 产出可导入的专家包 zip ---"
   mkdir -p "$ROOT/releases" 2>/dev/null || true
   ZIP_OUT="$ROOT/releases/$PKG-v$VER.zip"
-  python3 - "$ROOT/plugins/$PKG" "$PKG" "$ZIP_OUT" <<'PY'
+  python3 - "$PKG_DIR" "$PKG" "$ZIP_OUT" <<'PY'
 import os, sys, zipfile
 src, pkg, out = sys.argv[1:4]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

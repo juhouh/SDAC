@@ -77,6 +77,8 @@
 | `diff` 放进管道要 `{ diff … \|\| true; }` | `set -o pipefail` 会把 diff 的退出码 1 传染给整条管道 → `set -e` 静默退出 |
 | 判差异不要用 `rsync -q -i \| wc -l` | macOS rsync 2.6.9 的 `-q` 会连 itemize 一起抑制，计数恒为 0 |
 | 脚本内**不得出现版本号字面量** | 静态断言 `no hardcoded vX.Y.Z` 会扫全文（含注释） |
+| 打包必须**从仓库取源** | `package.sh` 先把 `plugins/` 同步到 marketplace 再调打包器（后者要求源在 marketplace 内）；不得直接从 `~/.workbuddy` 取源，否则会把旧码打进包 |
+| `install/` 是**双来源**安装器 | 仓库模式读 `plugins/` + `shared-skills/`；发布包模式解压 `<pkg>-*.zip` + `shared-skills-*.zip`。改它时两种模式都要测 |
 
 ## 六、新增技能 / 新专家包
 
